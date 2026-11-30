@@ -8,7 +8,7 @@
  */
 
 export const IMAGE_RULES = {
-  maxBytes: 50 * 1024 * 1024,   // 올릴 수 있는 원본 크기 (올린 뒤 가로 1000px 이하 JPG로 줄여 저장)
+  maxBytes: 50 * 1024 * 1024,   // 올릴 수 있는 원본 크기 (올린 뒤 가로 1000px JPG로 맞춰 저장, 세로는 비율대로)
   sharpWidth: 800,              // 이보다 작으면 저장되는 DM이 흐려 보일 수 있어 안내만 함 (막지 않음)
   backgroundWidth: 1000,        // 저장할 배경 폭 (DM 기준 폭의 1.25배, 2026-11-27 과장님 요청으로 1200→1000)
   thumbnailWidth: 360,          // 목록 카드용
@@ -48,7 +48,7 @@ export async function prepareBackground(file) {
     throw new Error("그림을 열 수 없어요. 다른 파일로 올려 주세요");
   }
   const ratio = bitmap.height / bitmap.width;   // 줄이기 전 원본 비율 (줄인 크기는 반올림돼 1px 어긋날 수 있음)
-  const result = await toJpeg(bitmap, Math.min(bitmap.width, IMAGE_RULES.backgroundWidth));
+  const result = await toJpeg(bitmap, IMAGE_RULES.backgroundWidth);   // 작든 크든 가로 1000px
   bitmap.close();
   return { ...result, ratio, url: URL.createObjectURL(result.blob) };
 }

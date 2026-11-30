@@ -4,7 +4,7 @@
  *
  * 그리는 순서: 배경 이미지(고정 문구 포함) → 바뀌는 글자(texts) → 회사 로고
  */
-import { assetUrl } from "./templates.js?v=20261130a";
+import { assetUrl } from "./templates.js?v=20261130b";
 
 /** DM 안에 들어가는 회사 로고 모양. car = 로고 그림 안 'CAR' 글자의 위·아래 위치(px) */
 export const LOGO_SHAPES = [
@@ -223,8 +223,12 @@ export async function renderDM(canvas, template, values, options) {
   return canvas;
 }
 
+/** 받는 DM 이미지의 가로 폭(px) — 세로는 DM마다 배경 비율대로 */
+export const OUTPUT_WIDTH = 1000;
+
 export async function renderToBlob(template, values, options) {
-  const canvas = await renderDM(document.createElement("canvas"), template, values, { ...options, preview: false });
+  const scale = OUTPUT_WIDTH / template.size.width;   // 배경 그림 크기와 상관없이 가로 1000px
+  const canvas = await renderDM(document.createElement("canvas"), template, values, { ...options, scale, preview: false });
   return new Promise((resolve, reject) =>
     canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error("이미지를 만들지 못했어요"))), "image/jpeg", 0.92));
 }
