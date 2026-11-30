@@ -1,0 +1,57 @@
+{
+  "title": "CT·MRI 재촬영 부담",
+  "uploadedAt": "2026-11-30",
+  "themes": [
+    "health"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1603
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "12월DM",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{agentName}",
+      "x": 724,
+      "y": 1296,
+      "font": "suit",
+      "size": 44,
+      "weight": 700,
+      "color": "#142c84",
+      "align": "right",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "suit",
+        "size": 25,
+        "weight": 500,
+        "color": "#142c84",
+        "gap": 12
+      }
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 724,
+      "y": 1352,
+      "font": "suit",
+      "size": 34,
+      "weight": 500,
+      "color": "#142c84",
+      "align": "right"
+    }
+  ]
+}
