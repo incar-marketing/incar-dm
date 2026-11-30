@@ -1,5 +1,5 @@
 {
-  "title": "동지",
+  "title": "동지 겨울 안부",
   "uploadedAt": "2026-11-30",
   "themes": [
     "season"
@@ -11,7 +11,7 @@
     "height": 1603
   },
   "thumbnail": "thumb.jpg",
-  "fileName": "12월DM",
+  "fileName": "2612-dongji",
   "backgrounds": [
     {
       "id": "basic",
@@ -56,7 +56,7 @@
     },
     {
       "text": "{agentPhone}",
-      "x": 716.0,
+      "x": 716,
       "y": 1093.2,
       "font": "suit",
       "size": 47.8,
