@@ -11,7 +11,7 @@
     "height": 1603
   },
   "thumbnail": "thumb.jpg",
-  "fileName": "12월DM",
+  "fileName": "2026-12-clear-winter",
   "backgrounds": [
     {
       "id": "basic",
@@ -58,10 +58,10 @@
       "title": {
         "text": "{agentTitle}",
         "font": "buri",
-        "size": 32.0,
+        "size": 32,
         "weight": 700,
         "color": "#2a3670",
-        "gap": 10.0
+        "gap": 10
       }
     },
     {
