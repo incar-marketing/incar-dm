@@ -6,13 +6,13 @@
  * 미리보기는 사용자 화면과 같은 renderDM 으로 그려서, 저장될 DM과 똑같이 보입니다.
  * 새 DM은 templates/_sample/template.json 을 시작 값으로 씁니다.
  */
-import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130f";
-import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130f";
-import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130f";
-import { saveChanges, jsonFile } from "./api.js?v=20261130f";
-import { confirmDialog } from "./dialog.js?v=20261130f";
-import { readPptLayout } from "./pptx.js?v=20261130f";
-import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130f";
+import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130g";
+import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130g";
+import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130g";
+import { saveChanges, jsonFile } from "./api.js?v=20261130g";
+import { confirmDialog } from "./dialog.js?v=20261130g";
+import { readPptLayout } from "./pptx.js?v=20261130g";
+import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130g";
 
 export const STATUS_LABEL = { published: "공개", draft: "시안", hidden: "비공개" };
 const STATUS_HINT = { published: "목록에 보이고 저장할 수 있어요", draft: "목록에 '시안'으로 보이고 저장은 막혀요", hidden: "목록에서 빠져요" };
@@ -61,6 +61,8 @@ export async function renderForm(root, { manifest, templates, template, onDone }
   let newPpt = null;          // 새로 올린 PPT 파일과 읽은 값 { file, ratio, pptText, marks }
   let cleanedBackground = null; // 표시 글자를 지운 배경 { blob, url, width, height }
   let eraseOn = true;           // '배경 그림에 찍힌 표시 지우기'
+  // 고객 이름 넣을지: 기존 DM은 지금 설정, 새 DM은 직접 고르게 (빈 값)
+  let customerMode = isNew ? null : (draft.fields || []).includes("customerName") ? "yes" : "no";
   let selected = 0;           // 미리보기를 누르면 옮겨질 글자 줄
   let dirty = false;
 
@@ -96,6 +98,10 @@ export async function renderForm(root, { manifest, templates, template, onDone }
             <fieldset class="field"><legend>공개 상태</legend>
               <div class="check-row">${STATUSES.map(status => `<label class="check"><input type="radio" name="status" value="${status}" ${draft.status === status ? "checked" : ""}> ${STATUS_LABEL[status]}</label>`).join("")}</div>
               <span class="field__hint" data-status-hint>${STATUS_HINT[draft.status]}</span>
+            </fieldset>
+            <fieldset class="field"><legend>고객 이름</legend>
+              <div class="check-row">${[["yes", "넣어요 (받는 고객 이름 입력)"], ["no", "안 넣어요 (보내는 사람 정보만)"]].map(([value, label]) =>
+                `<label class="check"><input type="radio" name="customerMode" value="${value}" ${value === customerMode ? "checked" : ""}> ${label}</label>`).join("")}</div>
             </fieldset>
             <fieldset class="field"><legend>NEW 표시</legend>
               <div class="check-row">${[["auto", `자동 (업로드 날짜부터 ${NEW_DAYS}일)`], ["on", "항상 표시"], ["off", "표시 안 함"]].map(([value, label]) =>
@@ -262,6 +268,7 @@ export async function renderForm(root, { manifest, templates, template, onDone }
       form.querySelector("[data-status-hint]").textContent = STATUS_HINT[input.value];
     } else if (input.name === "folder") folder = input.value.trim();
     else if (input.name === "eraseMarkers") { eraseOn = input.checked; refreshBackground(); }
+    else if (input.name === "customerMode") customerMode = input.value;
     else if (input.name) draft[input.name] = input.value.trim();
   }
 
@@ -413,6 +420,13 @@ export async function renderForm(root, { manifest, templates, template, onDone }
       if (!newBackground) problems.push("배경 그림을 올려 주세요");
     }
     if (!draft.texts.length) problems.push("글자 줄이 하나 이상 있어야 해요");
+    // '고객 이름'에서 고른 것과 실제 글자 자리가 맞는지 (자동 판단이 어긋나지 않게 직접 확인)
+    const customerLines = draft.texts.map((item, i) => item.text.includes("{customerName}") ? i + 1 : 0).filter(Boolean);
+    if (!customerMode) problems.push("'고객 이름'을 넣을지 골라 주세요");
+    else if (customerMode === "no" && customerLines.length)
+      problems.push(`고객 이름을 안 넣는다고 했는데 고객 이름 자리가 있어요 (줄 ${customerLines.join(", ")}). 그 줄을 지우거나 '넣어요'로 바꿔 주세요`);
+    else if (customerMode === "yes" && !customerLines.length)
+      problems.push("고객 이름을 넣는다고 했는데 고객 이름 자리가 없어요. 글자 줄에 '+ 고객 이름'을 넣거나 '안 넣어요'로 바꿔 주세요");
     return problems.concat(validate(draft, themeIds));
   }
 

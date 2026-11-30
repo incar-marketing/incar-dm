@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261130f";
-import { FIELDS, withDefaults } from "../templates.js?v=20261130f";
-import { renderDM } from "../renderer.js?v=20261130f";
-import { createAndSave } from "../download.js?v=20261130f";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261130f";
+import { store } from "../store.js?v=20261130g";
+import { FIELDS, withDefaults } from "../templates.js?v=20261130g";
+import { renderDM } from "../renderer.js?v=20261130g";
+import { createAndSave } from "../download.js?v=20261130g";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261130g";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
