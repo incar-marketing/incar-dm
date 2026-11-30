@@ -28,7 +28,7 @@
     "height": 1680
   },
   "thumbnail": "thumb.jpg",
-  "fileName": "11월DM",
+  "fileName": "2611-autumn",
   "backgrounds": [
     {
       "id": "woman",
@@ -52,7 +52,7 @@
     {
       "text": "{customerName} 고객님께",
       "x": 400,
-      "y": 289.0,
+      "y": 289,
       "maxWidth": 740,
       "font": "buri",
       "size": 56.4,
@@ -92,7 +92,7 @@
     },
     {
       "text": "{agentPhone}",
-      "x": 721.0,
+      "x": 721,
       "y": 1512.7,
       "maxWidth": 420,
       "font": "dotum",
