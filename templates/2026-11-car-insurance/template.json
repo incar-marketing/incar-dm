@@ -46,7 +46,8 @@
   "fields": [
     "customerName",
     "agentName",
-    "agentPhone"
+    "agentPhone",
+    "agentTitle"
   ],
   "texts": [
     {
@@ -69,7 +70,15 @@
       "weight": 800,
       "size": 48.6,
       "color": "#595959",
-      "align": "right"
+      "align": "right",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "suit",
+        "size": 22.0,
+        "weight": 400,
+        "color": "#595959",
+        "gap": 12
+      }
     },
     {
       "text": "{agentPhone}",
