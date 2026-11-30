@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261130c";
-import { FIELDS, withDefaults } from "../templates.js?v=20261130c";
-import { renderDM } from "../renderer.js?v=20261130c";
-import { createAndSave } from "../download.js?v=20261130c";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261130c";
+import { store } from "../store.js?v=20261130d";
+import { FIELDS, withDefaults } from "../templates.js?v=20261130d";
+import { renderDM } from "../renderer.js?v=20261130d";
+import { createAndSave } from "../download.js?v=20261130d";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261130d";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -45,7 +45,7 @@ export function renderEditor(root, template, catalog, nav) {
             : `<div class="save__buttons">
                 <button type="button" class="btn btn--save" data-save="jpg"><strong>DM 이미지 다운로드</strong><svg class="download-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4v12m-6-6 6 6 6-6M4 19v5h32v-5"/></svg></button>
               </div>`}
-          ${usesCustomer ? `<p class="save__note">* 입력한 고객별 DM 이미지가 생성됩니다.</p>` : ""}
+          <p class="save__note">* ${usesCustomer ? "입력한 고객별 DM 이미지가 생성됩니다." : "고객 이름 없이 보내는 사람 정보만 들어간 DM 이미지가 생성됩니다."}</p>
         </div>
       </section>
     </div>`;
