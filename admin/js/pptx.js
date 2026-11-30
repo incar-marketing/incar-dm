@@ -5,9 +5,9 @@
  * 표시는 사용자 화면의 PPT 저장(download.js)과 같은 PPT_TOKENS 를 씁니다 → 같은 PPT로 PPT 저장도 그대로 됩니다.
  * PPT 를 그림으로 바꾸는 일은 하지 않습니다(배경 그림은 따로 올림). 읽은 값은 관리자가 미리보기로 확인·조정합니다.
  */
-import { PPT_TOKENS } from "../../assets/js/templates.js?v=20261127k";
-import { readZip } from "../../assets/js/download.js?v=20261127k";
-import { nearestWeight } from "../../assets/js/renderer.js?v=20261127k";
+import { PPT_TOKENS } from "../../assets/js/templates.js?v=20261130a";
+import { readZip } from "../../assets/js/download.js?v=20261130a";
+import { nearestWeight } from "../../assets/js/renderer.js?v=20261130a";
 
 export const PPT_RULES = { maxBytes: 15 * 1024 * 1024 };
 const EMU_PER_PT = 12700;
@@ -40,6 +40,20 @@ function weightFor(run, font) {
   return nearestWeight(font, named || (attr(run, "b") === "1" ? 700 : 400));
 }
 
+const TITLE_TOKEN = PPT_TOKENS.agentTitle;   // "{직함}"
+const EMPTY_RUN = "";
+
+/** 문단에서 글자 위치 index 가 들어 있는 조각(<a:r>)의 글자 모양 XML */
+function runAt(paragraph, index) {
+  let at = 0;
+  for (const run of paragraph.match(/<a:r>[\s\S]*?<\/a:r>/g) || []) {
+    const text = unescapeXml((run.match(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/) || [])[1] || "");
+    if (index < at + text.length) return run.match(/<a:rPr[^>]*\/?>(?:[\s\S]*?<\/a:rPr>)?/)?.[0] || EMPTY_RUN;
+    at += text.length;
+  }
+  return paragraph.match(/<a:rPr[^>]*\/?>(?:[\s\S]*?<\/a:rPr>)?/)?.[0] || EMPTY_RUN;
+}
+
 /**
  * @param {File} file  .pptx
  * @param {number} dmWidth  글자 위치 기준 폭 (800)
@@ -63,7 +77,19 @@ export async function readPptLayout(file, dmWidth) {
   const tokenToKey = { ...Object.fromEntries(Object.entries(PPT_TOKENS).map(([key, token]) => [token, key])), ...PPT_ALIASES };
   const aliasesFound = new Set();
   const round = value => Math.round(value * 10) / 10;
+  /** 글자 조각(<a:rPr>)의 글꼴·크기·굵기·색·자간 */
+  const styleOf = run => {
+    const font = fontFor(run.match(/<a:(?:ea|latin) typeface="([^"]*)"/)?.[1]);
+    const style = {
+      font, size: round((Number(attr(run, "sz")) || 1800) / 100 * ptToPx), weight: weightFor(run, font),
+      color: `#${(run.match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1] || "000000").toLowerCase()}`
+    };
+    const spacing = Number(attr(run, "spc"));   // 1/100 pt
+    if (spacing) style.letterSpacing = round(spacing / 100 * ptToPx);
+    return style;
+  };
   const texts = [];
+  let pendingTitle = null;   // 이름과 다른 글상자에 있던 {직함}의 글자 모양
   const marks = [];   // 배경 그림에 찍혀 있을 표시 글자(원래 글자 그대로)와 자리 — 배경에서 지울 때 씁니다
 
   for (const shape of slide.match(/<p:sp>[\s\S]*?<\/p:sp>/g) || []) {
@@ -80,8 +106,13 @@ export async function readPptLayout(file, dmWidth) {
       const joined = unescapeXml((paragraph.match(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g) || []).map(t => t.replace(/<[^>]+>/g, "")).join(""));
       if (!Object.keys(tokenToKey).some(token => joined.includes(token))) return;
       Object.keys(PPT_ALIASES).filter(alias => joined.includes(alias)).forEach(alias => aliasesFound.add(alias));
-      const run = paragraph.match(/<a:rPr[^>]*\/?>(?:[\s\S]*?<\/a:rPr>)?/)?.[0] || "";
-      const size = (Number(attr(run, "sz")) || 1800) / 100 * ptToPx;
+      const titleAt = joined.indexOf(TITLE_TOKEN);
+      // {직함}은 따로 줄로 두지 않고 이름 오른쪽에 붙는 글자로 읽습니다 (글자 모양만 가져옴)
+      const ownText = titleAt < 0 ? joined : (joined.slice(0, titleAt).trimEnd() + joined.slice(titleAt + TITLE_TOKEN.length)).trimEnd();
+      const titleStyle = titleAt >= 0 ? styleOf(runAt(paragraph, titleAt)) : null;
+      const firstRun = ownText.trim() ? paragraph.match(/<a:rPr[^>]*\/?>(?:[\s\S]*?<\/a:rPr>)?/)?.[0] || "" : runAt(paragraph, titleAt);
+      const style = styleOf(firstRun);
+      const size = style.size;
       const align = ALIGN[attr(paragraph.match(/<a:pPr[^>]*>/)?.[0], "algn")] || "left";
       const left = (box.x + inset.l) * scale, right = (box.x + box.w - inset.r) * scale;
       const top = (box.y + inset.t) * scale, bottom = (box.y + box.h - inset.b) * scale;
@@ -90,29 +121,32 @@ export async function readPptLayout(file, dmWidth) {
       const y = anchor === "ctr" ? (top + bottom) / 2 + (index - (paragraphs.length - 1) / 2) * lineHeight
         : anchor === "b" ? bottom - size * LINE_HALF - linesBelow * lineHeight
         : top + size * LINE_HALF + index * lineHeight;
+      const x = round(align === "center" ? (left + right) / 2 : align === "right" ? right : left);
+      marks.push({ text: joined, x, y: round(y), size: round(size), align, weight: style.weight, maxWidth: Math.round(right - left) });
+      if (!ownText.trim()) { pendingTitle ||= titleStyle; return; }   // {직함}만 있는 문단 → 아래에서 이름 줄에 붙임
       const item = {
-        text: Object.entries(tokenToKey).reduce((out, [token, key]) => out.split(token).join(`{${key}}`), joined),
-        x: round(align === "center" ? (left + right) / 2 : align === "right" ? right : left),
-        y: round(y),
-        maxWidth: Math.round(right - left),
-        font: fontFor(run.match(/<a:(?:ea|latin) typeface="([^"]*)"/)?.[1]),
-        size: round(size),
-        weight: weightFor(run, fontFor(run.match(/<a:(?:ea|latin) typeface="([^"]*)"/)?.[1])),
-        color: `#${(run.match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1] || "000000").toLowerCase()}`,
-        align
+        text: Object.entries(tokenToKey).reduce((out, [token, key]) => out.split(token).join(`{${key}}`), ownText),
+        x, y: round(y), maxWidth: Math.round(right - left),
+        font: style.font, size: round(size), weight: style.weight, color: style.color, align
       };
-      const spacing = Number(attr(run, "spc"));   // 1/100 pt
-      if (spacing) item.letterSpacing = round(spacing / 100 * ptToPx);
+      if (style.letterSpacing) item.letterSpacing = style.letterSpacing;
+      // 같은 문단의 {직함} → 이름 오른쪽에 붙는 직함 (사이 띄어쓰기 수로 간격을 정함)
+      if (titleStyle && item.text.includes("{agentName}")) {
+        const spaces = joined.slice(0, titleAt).length - joined.slice(0, titleAt).trimEnd().length;
+        item.title = { text: "{agentTitle}", ...titleStyle, gap: round((spaces || 1) * titleStyle.size * 0.3) };
+      }
       texts.push(item);
-      marks.push({ text: joined, x: item.x, y: item.y, size: item.size, align, weight: item.weight, maxWidth: item.maxWidth });
     });
   }
-  const used = new Set(texts.flatMap(item => [...item.text.matchAll(/\{(\w+)\}/g)].map(m => m[1])));
+  // {직함}이 이름과 다른 글상자에 있었다면, 이름 줄에 붙입니다 (직함은 항상 이름 바로 오른쪽)
+  const nameLine = texts.find(item => item.text.includes("{agentName}") && !item.title);
+  if (pendingTitle && nameLine) nameLine.title = { text: "{agentTitle}", ...pendingTitle, gap: round(nameLine.size * 0.25) };
+  const used = new Set(texts.flatMap(item => [...`${item.text}${item.title?.text || ""}`.matchAll(/\{(\w+)\}/g)].map(m => m[1])));
   return {
     ratio: slideHeight / slideWidth,
     texts,
     marks,
-    missing: Object.entries(PPT_TOKENS).filter(([key]) => !used.has(key)).map(([, token]) => token),
+    missing: Object.entries(PPT_TOKENS).filter(([key]) => key !== "agentTitle" && !used.has(key)).map(([, token]) => token),   // 직함은 없어도 됨
     pptText: Object.fromEntries([...aliasesFound].map(alias => [alias, `{${PPT_ALIASES[alias]}}`]))
   };
 }

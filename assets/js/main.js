@@ -3,17 +3,27 @@
  *   #/            DM 고르기
  *   #/dm/<폴더>    DM 만들기
  */
-import { loadCatalog } from "./templates.js?v=20261127k";
-import { store } from "./store.js?v=20261127k";
-import { openProfileModal, toast } from "./ui.js?v=20261127k";
-import { renderGallery, resetGallery } from "./pages/gallery.js?v=20261127k";
-import { renderEditor } from "./pages/editor.js?v=20261127k";
+import { loadCatalog } from "./templates.js?v=20261130a";
+import { store } from "./store.js?v=20261130a";
+import { openProfileModal, toast } from "./ui.js?v=20261130a";
+import { renderGallery, resetGallery } from "./pages/gallery.js?v=20261130a";
+import { renderEditor } from "./pages/editor.js?v=20261130a";
 
 const app = document.getElementById("app");
 let catalog = null;
 
-const goHome = (all = false) => { if (all) resetGallery(); location.hash = "#/"; };
-const openTemplate = id => { location.hash = `#/dm/${encodeURIComponent(id)}`; };
+/* 목록 스크롤 위치: DM을 열 때 기억해 두었다가 '〈 목록'(모바일)으로 돌아오면 그 자리로 */
+let galleryScrollY = 0;
+let restoreGalleryScroll = false;
+const goHome = (all = false, { keepScroll = false } = {}) => {
+  if (all) resetGallery();
+  restoreGalleryScroll = keepScroll;
+  location.hash = "#/";
+};
+const openTemplate = id => {
+  if (!location.hash.startsWith("#/dm/")) galleryScrollY = window.scrollY;   // 목록에서 열 때만
+  location.hash = `#/dm/${encodeURIComponent(id)}`;
+};
 
 function route() {
   const match = location.hash.match(/^#\/dm\/(.+)$/);
@@ -22,7 +32,8 @@ function route() {
   if (match && !template) { toast("찾는 DM이 없어서 목록으로 왔어요"); return goHome(); }
   if (template) renderEditor(app, template, catalog, { goHome, openTemplate });
   else renderGallery(app, catalog, openTemplate);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, !template && restoreGalleryScroll ? galleryScrollY : 0);
+  restoreGalleryScroll = false;
   if (!store.profile) openProfileModal({ first: true, onSaved: () => route() });
 }
 

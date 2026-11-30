@@ -15,14 +15,22 @@ export const STATUSES = ["published", "draft", "hidden"];
 export const FIELDS = {
   customerName: { label: "고객 이름", placeholder: "고객명", source: "customer", maxLength: 20 },
   agentName: { label: "내 이름", placeholder: "내 이름", source: "profile", maxLength: 20 },
-  agentPhone: { label: "내 연락처", placeholder: "휴대폰 번호", source: "profile", format: "phone" }
+  agentPhone: { label: "내 연락처", placeholder: "휴대폰 번호", source: "profile", format: "phone" },
+  // 직함은 DM에서 이름 오른쪽에 붙어 그려집니다 (이름 줄의 title 설정). 비우면 fallback 을 씁니다
+  agentTitle: { label: "직함", placeholder: "Financial Advisor", source: "profile", maxLength: 30, fallback: "Financial Advisor" }
 };
+
+/** 설계사가 비워 둔 값에 기본값을 채웁니다 (미리보기·사진·PPT 모두 이 값을 씀) */
+export function withDefaults(values) {
+  return { ...values, agentTitle: String(values.agentTitle || "").trim() || FIELDS.agentTitle.fallback };
+}
 
 /** PPT 안에서 바꿀 글자 (마케팅부가 PPT에 그대로 적어 두는 표시) */
 export const PPT_TOKENS = {
   customerName: "{고객명}",
   agentName: "{설계사명}",
-  agentPhone: "{연락처}"
+  agentPhone: "{연락처}",
+  agentTitle: "{직함}"
 };
 
 export const FONTS = ["buri", "dotum", "script", "suit"];
@@ -48,8 +56,10 @@ export function validate(t, themeIds) {
   need(Array.isArray(t.backgrounds) && t.backgrounds.length && t.backgrounds.every(bg => bg.id && bg.file),
     "backgrounds 에 id 와 file 이 있는 배경이 하나 이상 필요해요");
   need(Array.isArray(t.fields) && t.fields.every(key => FIELDS[key]), `fields 는 ${Object.keys(FIELDS).join(", ")} 중에서 골라야 해요`);
+  const styleOk = style => FONTS.includes(style.font) && style.size > 0;
   need(Array.isArray(t.texts) && t.texts.every(item =>
-    typeof item.text === "string" && Number.isFinite(item.x) && Number.isFinite(item.y) && FONTS.includes(item.font) && item.size > 0),
+    typeof item.text === "string" && Number.isFinite(item.x) && Number.isFinite(item.y) && styleOk(item) &&
+    (item.title === undefined || (item.title && typeof item.title.text === "string" && styleOk(item.title)))),
   "texts 의 각 줄에는 text, x, y, font(buri/dotum/script/suit), size 가 필요해요");
   need(STATUSES.includes(t.status), `status 는 ${STATUSES.join(", ")} 중 하나여야 해요`);
   need(t.pptText === undefined || (t.pptText && typeof t.pptText === "object" && Object.values(t.pptText).every(v => typeof v === "string")),

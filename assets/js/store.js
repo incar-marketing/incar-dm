@@ -4,7 +4,7 @@
  */
 
 const KEY = {
-  profile: "dmstudio.profile",   // { agentName, agentPhone }
+  profile: "dmstudio.profile",   // { agentName, agentPhone, agentTitle }
   recent: "dmstudio.recent",     // 최근 만든 템플릿 id 목록
   choice: "dmstudio.choice"      // 템플릿별 배경·로고 선택 { [templateId]: { background, logo } }
 };

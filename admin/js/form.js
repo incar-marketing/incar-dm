@@ -6,13 +6,13 @@
  * 미리보기는 사용자 화면과 같은 renderDM 으로 그려서, 저장될 DM과 똑같이 보입니다.
  * 새 DM은 templates/_sample/template.json 을 시작 값으로 씁니다.
  */
-import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261127k";
-import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261127k";
-import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261127k";
-import { saveChanges, jsonFile } from "./api.js?v=20261127k";
-import { confirmDialog } from "./dialog.js?v=20261127k";
-import { readPptLayout } from "./pptx.js?v=20261127k";
-import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261127k";
+import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130a";
+import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130a";
+import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130a";
+import { saveChanges, jsonFile } from "./api.js?v=20261130a";
+import { confirmDialog } from "./dialog.js?v=20261130a";
+import { readPptLayout } from "./pptx.js?v=20261130a";
+import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130a";
 
 export const STATUS_LABEL = { published: "공개", draft: "시안", hidden: "비공개" };
 const STATUS_HINT = { published: "목록에 보이고 저장할 수 있어요", draft: "목록에 '시안'으로 보이고 저장은 막혀요", hidden: "목록에서 빠져요" };
@@ -21,10 +21,10 @@ const FONT_LABEL = { suit: "SUIT (고딕)", buri: "아리따 부리", dotum: "�
 const ALIGN_LABEL = { left: "왼쪽 기준", center: "가운데 기준", right: "오른쪽 기준" };
 const WEIGHT_LABEL = { 100: "Thin", 200: "ExtraLight", 250: "Thin", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Heavy" };
 /** 미리보기·썸네일에 넣는 예시 값 (실제 개인정보를 쓰지 않습니다) */
-const SAMPLE = { customerName: "홍길동", agentName: "김인카", agentPhone: "010.1234.5678" };
+const SAMPLE = { customerName: "홍길동", agentName: "김인카", agentPhone: "010.1234.5678", agentTitle: "Financial Advisor" };
 const DM_WIDTH = 800;   // 글자 위치(x·y)를 재는 기준 폭
 const FOLDER_RULE = /^[a-z0-9][a-z0-9-]*$/;
-const NUMBER_KEYS = ["x", "y", "size", "maxWidth", "letterSpacing", "weight"];
+const NUMBER_KEYS = ["x", "y", "size", "maxWidth", "letterSpacing", "weight", "gap"];
 const OPTIONAL_KEYS = ["maxWidth", "letterSpacing"];   // 비우면 설정에서 뺍니다
 
 const today = () => new Date().toLocaleDateString("sv-SE");   // "2026-11-25"
@@ -143,8 +143,28 @@ export async function renderForm(root, { manifest, templates, template, onDone }
 
   /* ----- 글자 줄 ----- */
   const options = (list, labels, value) => list.map(item => `<option value="${item}" ${String(item) === String(value) ? "selected" : ""}>${labels ? labels[item] : item}</option>`).join("");
-  const numberField = (label, key, item, step = 1) =>
-    `<label class="mini-field">${label}<input class="input input--sm" type="number" step="${step}" data-key="${key}" value="${item[key] ?? ""}"></label>`;
+  // attr: 이름 줄 값이면 "key", 이름 옆 직함 값이면 "title-key"
+  const numberField = (label, key, style, step = 1, attr = "key") =>
+    `<label class="mini-field">${label}<input class="input input--sm" type="number" step="${step}" data-${attr}="${key}" value="${style[key] ?? ""}"></label>`;
+  /** 글꼴·굵기·색 칸 (이름 줄과 직함이 함께 씀) */
+  const styleFields = (style, attr = "key") => `
+          <label class="mini-field">글꼴<select class="input input--sm" data-${attr}="font">${options(Object.keys(FONT_LABEL), FONT_LABEL, style.font)}</select></label>
+          <label class="mini-field">굵기<select class="input input--sm" data-${attr}="weight">${(FONT_WEIGHTS[style.font] || FONT_WEIGHTS.suit).weights.map(w =>
+            `<option value="${w}" ${w === nearestWeight(style.font, style.weight) ? "selected" : ""}>${WEIGHT_LABEL[w]} ${w}</option>`).join("")}</select></label>
+          <label class="mini-field">색<input class="input input--sm input--color" type="color" data-${attr}="color" value="${escapeHtml(style.color || "#000000")}"></label>`;
+  /** 이름 줄에만: 직함을 이름 오른쪽에 붙여 그리기 (위치·정렬은 이름 줄 x·y·정렬을 함께 씀) */
+  const titleFields = item => !item.text.includes("{agentName}") ? "" : `
+        <div class="text-line__title">
+          <label class="check"><input type="checkbox" data-title-toggle ${item.title ? "checked" : ""}> 이름 오른쪽에 직함 표시</label>
+          ${item.title ? `<div class="text-line__grid">
+          ${numberField("직함 크기", "size", item.title, 0.5, "title-key")}${numberField("간격", "gap", item.title, 1, "title-key")}
+          ${numberField("자간", "letterSpacing", item.title, 0.1, "title-key")}${styleFields(item.title, "title-key")}
+          </div>` : ""}
+        </div>`;
+  const defaultTitle = item => ({
+    text: "{agentTitle}", font: item.font, size: Math.round(item.size * 1.1) / 2, weight: nearestWeight(item.font, 400),
+    color: item.color || "#000000", gap: Math.round(item.size * 0.25)
+  });
 
   function drawLines() {
     lines.innerHTML = draft.texts.map((item, i) => `
@@ -154,16 +174,13 @@ export async function renderForm(root, { manifest, templates, template, onDone }
           <input class="input input--sm" data-key="text" value="${escapeHtml(item.text)}" aria-label="줄 ${i + 1} 내용">
           <button type="button" class="icon-btn" data-remove-line aria-label="줄 ${i + 1} 삭제">✕</button>
         </div>
-        <div class="token-row">${Object.entries(FIELDS).map(([key, field]) => `<button type="button" class="btn btn--sm" data-token="${key}">+ ${field.label}</button>`).join("")}</div>
+        <div class="token-row">${Object.entries(FIELDS).filter(([key]) => key !== "agentTitle").map(([key, field]) => `<button type="button" class="btn btn--sm" data-token="${key}">+ ${field.label}</button>`).join("")}</div>
         <div class="text-line__grid">
           ${numberField("x", "x", item)}${numberField("y", "y", item)}${numberField("크기", "size", item, 0.5)}
           ${numberField("자간", "letterSpacing", item, 0.1)}
           <label class="mini-field">정렬<select class="input input--sm" data-key="align">${options(Object.keys(ALIGN_LABEL), ALIGN_LABEL, item.align || "left")}</select></label>
-          <label class="mini-field">글꼴<select class="input input--sm" data-key="font">${options(Object.keys(FONT_LABEL), FONT_LABEL, item.font)}</select></label>
-          <label class="mini-field">굵기<select class="input input--sm" data-key="weight">${(FONT_WEIGHTS[item.font] || FONT_WEIGHTS.suit).weights.map(w =>
-            `<option value="${w}" ${w === nearestWeight(item.font, item.weight) ? "selected" : ""}>${WEIGHT_LABEL[w]} ${w}</option>`).join("")}</select></label>
-          <label class="mini-field">색<input class="input input--sm input--color" type="color" data-key="color" value="${escapeHtml(item.color || "#000000")}"></label>
-        </div>
+          ${styleFields(item)}
+        </div>${titleFields(item)}
       </fieldset>`).join("");
   }
 
@@ -210,8 +227,14 @@ export async function renderForm(root, { manifest, templates, template, onDone }
 
   /* ----- 입력 → draft ----- */
   function readLineInput(input) {
-    const item = draft.texts[Number(input.closest(".text-line").dataset.line)];
-    const key = input.dataset.key;
+    const line = draft.texts[Number(input.closest(".text-line").dataset.line)];
+    if ("titleToggle" in input.dataset) {   // 직함 켜기·끄기
+      if (input.checked) line.title = defaultTitle(line);
+      else delete line.title;
+      return drawLines();
+    }
+    const item = input.dataset.titleKey ? line.title : line;   // 고칠 대상: 이름 줄 또는 그 직함
+    const key = input.dataset.key || input.dataset.titleKey;
     if (NUMBER_KEYS.includes(key)) {
       const value = parseFloat(input.value);
       if (Number.isFinite(value)) item[key] = value;
@@ -224,6 +247,8 @@ export async function renderForm(root, { manifest, templates, template, onDone }
       item.weight = nearestWeight(item.font, item.weight);
       drawLines();
     }
+    // 이름 표시를 지우면 직함도 함께 뺍니다 (직함은 이름 옆에만 붙음)
+    if (key === "text" && line.title && !line.text.includes("{agentName}")) { delete line.title; drawLines(); }
   }
 
   function readTopInput(input) {
@@ -244,7 +269,7 @@ export async function renderForm(root, { manifest, templates, template, onDone }
     const input = event.target;
     if (input.type === "file") return;
     dirty = true;
-    if (input.dataset.key) readLineInput(input);
+    if (input.dataset.key || input.dataset.titleKey || "titleToggle" in input.dataset) readLineInput(input);
     else readTopInput(input);
     drawPreview();
   });
@@ -427,7 +452,7 @@ export async function renderForm(root, { manifest, templates, template, onDone }
   form.addEventListener("submit", async event => {
     event.preventDefault();
     // 글자에 쓰인 표시({customerName} 등)로 입력 항목을 정합니다 → 따로 관리할 필요 없음
-    draft.fields = Object.keys(FIELDS).filter(key => draft.texts.some(item => item.text.includes(`{${key}}`)));
+    draft.fields = Object.keys(FIELDS).filter(key => draft.texts.some(item => `${item.text}${item.title?.text || ""}`.includes(`{${key}}`)));
     const problems = check();
     showErrors(problems);
     if (problems.length) return;

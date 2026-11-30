@@ -4,7 +4,7 @@
  *
  * 그리는 순서: 배경 이미지(고정 문구 포함) → 바뀌는 글자(texts) → 회사 로고
  */
-import { assetUrl } from "./templates.js?v=20261127k";
+import { assetUrl } from "./templates.js?v=20261130a";
 
 /** DM 안에 들어가는 회사 로고 모양. car = 로고 그림 안 'CAR' 글자의 위·아래 위치(px) */
 export const LOGO_SHAPES = [
@@ -62,7 +62,7 @@ export function loadImage(src) {
 const fontSpec = (item, size) => `${nearestWeight(item.font, item.weight)} ${size}px ${FONT_FAMILY[item.font]}`;
 
 async function fontsReady(template) {
-  const specs = new Set(template.texts.map(item => fontSpec(item, item.size)));
+  const specs = new Set(template.texts.flatMap(item => [item, item.title].filter(Boolean).map(style => fontSpec(style, style.size))));
   try {
     await Promise.all([...specs].map(spec => document.fonts.load(spec, "가나다 Financial 0123")));
   } catch {
@@ -116,6 +116,64 @@ function drawText(ctx, item, values, { preview, placeholders }) {
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
 
+/** 이름+직함 묶음이 DM 밖으로 나가지 않게 쓸 수 있는 폭 (정렬 기준점에서 DM 가장자리까지, 여백 24) */
+export function groupRoom(item, dmWidth, margin = 24) {
+  if (item.align === "right") return item.x - margin;
+  if (item.align === "center") return 2 * Math.min(item.x, dmWidth - item.x) - 2 * margin;
+  return dmWidth - item.x - margin;
+}
+
+/**
+ * 이름 + 직함 묶음 (item.title 이 있는 줄)
+ * - 직함은 항상 이름 바로 오른쪽, 간격(title.gap)만큼 띄움. 이름 실제 폭을 재서 놓으므로 좌표를 따로 두지 않음
+ * - 정렬(left/center/right)과 x·y 는 묶음 전체 기준. y 는 이름 글자의 가운데 높이(다른 줄과 같은 기준)
+ * - 두 글자의 기준선(baseline)을 맞추고, 묶음이 groupRoom 보다 길면 이름·직함·간격을 같은 비율로 줄임
+ */
+function drawGroup(ctx, item, values, { preview, placeholders }, dmWidth) {
+  const title = item.title;
+  const fill = (text, style) => splitText(text, values).map(part =>
+    (part.token && !part.text && preview ? { ...part, text: placeholders[part.token] || part.token, empty: true, style } : { ...part, style }));
+  const parts = [...fill(item.text, item), ...fill(title.text, title)];
+  const nameCount = splitText(item.text, values).length;
+  const measure = k => parts.map(part => {
+    ctx.font = fontSpec(part.style, part.style.size * k);
+    return ctx.measureText(part.text).width + (part.style.letterSpacing || 0) * k * [...part.text].length;
+  });
+  const gap = title.gap ?? item.size * 0.25;
+  let k = 1;
+  let widths = measure(k);
+  const room = groupRoom(item, dmWidth);
+  const totalOf = (w, scale) => w.reduce((a, b) => a + b, 0) + gap * scale;
+  if (totalOf(widths, 1) > room) {
+    k = room / totalOf(widths, 1);
+    widths = measure(k);
+  }
+  const total = totalOf(widths, k);
+  let x = item.align === "center" ? item.x - total / 2 : item.align === "right" ? item.x - total : item.x;
+  // 이름의 가운데 높이가 y 에 오도록 기준선을 구합니다 (예전 'middle' 그리기와 같은 자리)
+  ctx.font = fontSpec(item, item.size * k);
+  const metrics = ctx.measureText("가");
+  const baseline = Number.isFinite(metrics.fontBoundingBoxAscent)
+    ? item.y + (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2
+    : item.y + item.size * k * 0.35;
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  parts.forEach((part, i) => {
+    const size = part.style.size * k;
+    if (i === nameCount) x += gap * k;   // 이름과 직함 사이
+    ctx.font = fontSpec(part.style, size);
+    if ("letterSpacing" in ctx) ctx.letterSpacing = `${(part.style.letterSpacing || 0) * k}px`;
+    if (preview && part.empty) {
+      ctx.fillStyle = PLACEHOLDER;
+      ctx.fillRect(x - 2, baseline - size * 0.95, widths[i] + 4, size * 1.24);
+    }
+    ctx.fillStyle = part.style.color || "#000";
+    ctx.fillText(part.text, x, baseline);
+    x += widths[i];
+  });
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+}
+
 async function drawLogo(ctx, logo, shapeId) {
   const shape = LOGO_SHAPES.find(s => s.id === shapeId) || LOGO_SHAPES[0];
   const carHeight = shape.car[1] - shape.car[0];
@@ -142,7 +200,7 @@ async function drawLogo(ctx, logo, shapeId) {
  * DM 한 장을 canvas 에 그립니다.
  * @param {HTMLCanvasElement} canvas
  * @param {object} template  templates.js 가 불러온 템플릿
- * @param {object} values    { customerName, agentName, agentPhone }
+ * @param {object} values    { customerName, agentName, agentPhone, agentTitle } — withDefaults 를 거친 값
  * @param {object} options   { background, logo, scale, preview, placeholders }
  */
 export async function renderDM(canvas, template, values, options) {
@@ -157,7 +215,10 @@ export async function renderDM(canvas, template, values, options) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bgImage, 0, 0, width, height);
-  for (const item of template.texts) drawText(ctx, item, values, options);
+  for (const item of template.texts) {
+    if (item.title) drawGroup(ctx, item, values, options, width);
+    else drawText(ctx, item, values, options);
+  }
   if (template.logo) await drawLogo(ctx, template.logo, options.logo);
   return canvas;
 }

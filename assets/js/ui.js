@@ -1,8 +1,8 @@
 /**
  * ui.js — 여러 화면이 함께 쓰는 부품: 글자 이스케이프, 알림, 창(모달), DM 카드, 버튼 '만드는 중' 상태
  */
-import { assetUrl, isNew, monthLabel, formatPhone } from "./templates.js?v=20261127k";
-import { store } from "./store.js?v=20261127k";
+import { assetUrl, isNew, monthLabel, formatPhone, FIELDS } from "./templates.js?v=20261130a";
+import { store } from "./store.js?v=20261130a";
 
 export const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -128,6 +128,11 @@ export function openProfileModal({ first, onSaved }) {
             <input class="input" id="profile-phone" name="agentPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010.0000.0000" value="${escapeHtml(profile.agentPhone || "")}">
             <span class="field__error" hidden>휴대폰 번호를 확인해 주세요.</span>
           </div>
+          <div class="field">
+            <label for="profile-job">직함</label>
+            <input class="input" id="profile-job" name="agentTitle" autocomplete="organization-title" maxlength="${FIELDS.agentTitle.maxLength}" placeholder="${FIELDS.agentTitle.placeholder}" value="${escapeHtml(profile.agentTitle || "")}">
+            <span class="field__hint">직함 미입력 시 ${FIELDS.agentTitle.fallback}로 표시됩니다.</span>
+          </div>
         </div>
         <button class="btn btn--primary btn--block btn--lg">${first ? "저장하고 DM 고르기" : "저장하기"}</button>
       </form>`,
@@ -152,7 +157,7 @@ export function openProfileModal({ first, onSaved }) {
         showError(phone, digits < 9);
         if (!agentName) return name.focus();
         if (digits < 9) return phone.focus();
-        store.setProfile({ agentName, agentPhone });
+        store.setProfile({ agentName, agentPhone, agentTitle: form.elements.agentTitle.value.trim() });
         close();
         if (!first) toast("내 정보를 바꿨어요");
         onSaved?.();

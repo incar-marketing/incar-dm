@@ -1,17 +1,17 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261127k";
-import { FIELDS } from "../templates.js?v=20261127k";
-import { renderDM } from "../renderer.js?v=20261127k";
-import { createAndSave } from "../download.js?v=20261127k";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261127k";
+import { store } from "../store.js?v=20261130a";
+import { FIELDS, withDefaults } from "../templates.js?v=20261130a";
+import { renderDM } from "../renderer.js?v=20261130a";
+import { createAndSave } from "../download.js?v=20261130a";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261130a";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
 
 /** 고객 한 명 몫의 값 (내 정보는 기기에 저장된 값) */
-const valuesFor = customerName => ({ customerName, ...(store.profile || {}) });
+const valuesFor = customerName => withDefaults({ customerName, ...(store.profile || {}) });
 
 /**
  * @param {HTMLElement} root
@@ -29,6 +29,7 @@ export function renderEditor(root, template, catalog, nav) {
     <div class="editor">
         <div class="panel__top">
           <button type="button" class="back" data-action="home">‹ 다른 DM 보기</button>
+          <button type="button" class="list-back" data-action="list"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>목록</button>
           <h1 class="panel__title"><span class="highlight">${escapeHtml(template.title)}</span></h1>
         </div>
 
@@ -85,9 +86,9 @@ export function renderEditor(root, template, catalog, nav) {
 
   /* ----- 고객 이름 칸 ----- */
   function customersHtml() {
-    const profile = store.profile || {};
+    const profile = withDefaults(store.profile || {});
     return `
-      <div class="sender"><div class="sender__info"><span class="sender__label">보내는 사람</span><b class="sender__identity">${escapeHtml(profile.agentName || "")}<span class="pc-only"> FA</span> · ${escapeHtml(profile.agentPhone || "")}</b></div>
+      <div class="sender"><div class="sender__info"><span class="sender__label">보내는 사람</span><b class="sender__identity">${escapeHtml(profile.agentName || "")} ${escapeHtml(profile.agentTitle)} · ${escapeHtml(profile.agentPhone || "")}</b></div>
         <button type="button" class="btn btn--text btn--sm" data-action="profile">+ 정보수정</button></div>
       ${usesCustomer ? `
       <div class="customers">
@@ -205,6 +206,7 @@ export function renderEditor(root, template, catalog, nav) {
     if (!target) return;
     const { action, step, remove, save: kind, open } = target.dataset;
     if (action === "home") return nav.goHome();
+    if (action === "list") return nav.goHome(false, { keepScroll: true });   // 모바일 '〈 목록': 보던 목록 자리로
     if (action === "all") return nav.goHome(true);
     if (action === "profile") return openProfileModal({ first: false, onSaved: () => { paintBody(); drawPreview(); } });
     if (action === "add") {
