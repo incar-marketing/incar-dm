@@ -5,9 +5,9 @@
  * 표시는 사용자 화면의 PPT 저장(download.js)과 같은 PPT_TOKENS 를 씁니다 → 같은 PPT로 PPT 저장도 그대로 됩니다.
  * PPT 를 그림으로 바꾸는 일은 하지 않습니다(배경 그림은 따로 올림). 읽은 값은 관리자가 미리보기로 확인·조정합니다.
  */
-import { PPT_TOKENS } from "../../assets/js/templates.js?v=20261130b";
-import { readZip } from "../../assets/js/download.js?v=20261130b";
-import { nearestWeight } from "../../assets/js/renderer.js?v=20261130b";
+import { PPT_TOKENS } from "../../assets/js/templates.js?v=20261130c";
+import { readZip } from "../../assets/js/download.js?v=20261130c";
+import { nearestWeight } from "../../assets/js/renderer.js?v=20261130c";
 
 export const PPT_RULES = { maxBytes: 15 * 1024 * 1024 };
 const EMU_PER_PT = 12700;
@@ -146,7 +146,8 @@ export async function readPptLayout(file, dmWidth) {
     ratio: slideHeight / slideWidth,
     texts,
     marks,
-    missing: Object.entries(PPT_TOKENS).filter(([key]) => key !== "agentTitle" && !used.has(key)).map(([, token]) => token),   // 직함은 없어도 됨
+    // 고객명·직함은 없어도 됨 (고객명이 없으면 설계사 정보만 넣는 DM이 됨)
+    missing: Object.entries(PPT_TOKENS).filter(([key]) => !["customerName", "agentTitle"].includes(key) && !used.has(key)).map(([, token]) => token),
     pptText: Object.fromEntries([...aliasesFound].map(alias => [alias, `{${PPT_ALIASES[alias]}}`]))
   };
 }

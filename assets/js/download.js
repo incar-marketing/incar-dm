@@ -5,8 +5,8 @@
  *  - 여러 명: 휴대폰은 공유창, PC는 zip 파일 하나로
  * 외부 라이브러리 없이 브라우저 기본 기능만 씁니다.
  */
-import { assetUrl, PPT_TOKENS } from "./templates.js?v=20261130b";
-import { renderToBlob } from "./renderer.js?v=20261130b";
+import { assetUrl, PPT_TOKENS } from "./templates.js?v=20261130c";
+import { renderToBlob } from "./renderer.js?v=20261130c";
 
 /* ---------- zip 읽기·쓰기 (PPT 파일도 zip 구조입니다) ---------- */
 const CRC_TABLE = (() => {
@@ -218,15 +218,17 @@ export async function createAndSave(kind, template, people, choice, onProgress) 
   const background = template.backgrounds.find(bg => bg.id === choice.background) || template.backgrounds[0];
   const files = [];
   let filled = true;
+  // 고객명이 없는 DM(설계사 정보만 넣는 DM)은 파일 이름에 고객 이름을 붙이지 않음
+  const nameOf = (values, ext) => safeName(values.customerName ? `${base}_${values.customerName}고객님.${ext}` : `${base}.${ext}`);
   for (const [index, values] of people.entries()) {
     onProgress?.(index + 1, people.length);
     if (kind === "jpg") {
       const blob = await renderToBlob(template, values, choice);
-      files.push(new File([blob], safeName(`${base}_${values.customerName}고객님.jpg`), { type: "image/jpeg" }));
+      files.push(new File([blob], nameOf(values, "jpg"), { type: "image/jpeg" }));
     } else {
       const result = await makePPT(template, background, values);
       filled = filled && result.filled;
-      files.push(new File([result.blob], safeName(`${base}_${values.customerName}고객님.pptx`), { type: result.blob.type }));
+      files.push(new File([result.blob], nameOf(values, "pptx"), { type: result.blob.type }));
     }
   }
 
