@@ -6,13 +6,13 @@
  * 미리보기는 사용자 화면과 같은 renderDM 으로 그려서, 저장될 DM과 똑같이 보입니다.
  * 새 DM은 templates/_sample/template.json 을 시작 값으로 씁니다.
  */
-import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130g";
-import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130g";
-import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130g";
-import { saveChanges, jsonFile } from "./api.js?v=20261130g";
-import { confirmDialog } from "./dialog.js?v=20261130g";
-import { readPptLayout } from "./pptx.js?v=20261130g";
-import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130g";
+import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130h";
+import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130h";
+import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130h";
+import { saveChanges, jsonFile } from "./api.js?v=20261130h";
+import { confirmDialog } from "./dialog.js?v=20261130h";
+import { readPptLayout } from "./pptx.js?v=20261130h";
+import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130h";
 
 export const STATUS_LABEL = { published: "공개", draft: "시안", hidden: "비공개" };
 const STATUS_HINT = { published: "목록에 보이고 저장할 수 있어요", draft: "목록에 '시안'으로 보이고 저장은 막혀요", hidden: "목록에서 빠져요" };
@@ -48,7 +48,7 @@ export async function renderForm(root, { manifest, templates, template, onDone }
   const isNew = !template;
   const draft = isNew ? await fetchJSON("templates/_sample/template.json") : fileData(template);
   if (isNew) {
-    Object.assign(draft, { title: "", uploadedAt: today(), status: "draft", themes: [], keywords: [] });
+    Object.assign(draft, { title: "", uploadedAt: today(), status: "published", themes: [], keywords: [] });   // 새 DM은 기본 공개
     delete draft.showNew;   // NEW 는 기본 '자동'(업로드 날짜부터 NEW_DAYS 일)
     // 본(_sample)의 로고·PPT 자리는 새 DM에 파일이 없으므로 뺍니다 (로고는 배경 그림에 넣어 두세요)
     delete draft.logo;
