@@ -8,11 +8,11 @@
  * 데이터는 사용자 화면과 같은 파일(templates/manifest.json, 각 template.json)을 그대로 읽고 씁니다.
  * 저장은 api.js → 관리자 서버(worker/) → GitHub 커밋. 저장에 성공하면 새로 불러와 최신 상태를 보여 줍니다.
  */
-import { loadCatalog, fetchJSON, assetUrl, isNew } from "../../assets/js/templates.js?v=20261130h";
-import { escapeHtml, toast, setBusy } from "../../assets/js/ui.js?v=20261130h";
-import { saveChanges, jsonFile } from "./api.js?v=20261130h";
-import { renderForm, STATUS_LABEL } from "./form.js?v=20261130h";
-import { confirmDialog } from "./dialog.js?v=20261130h";
+import { loadCatalog, fetchJSON, assetUrl, isNew } from "../../assets/js/templates.js?v=20261201a";
+import { escapeHtml, toast, setBusy } from "../../assets/js/ui.js?v=20261201a";
+import { saveChanges, jsonFile } from "./api.js?v=20261201a";
+import { renderForm, STATUS_LABEL } from "./form.js?v=20261201a";
+import { confirmDialog } from "./dialog.js?v=20261201a";
 
 const app = document.getElementById("admin");
 const NOTICE_KEY = "dmstudio.admin.notice";
@@ -33,10 +33,17 @@ function afterSave(message = "저장했어요. 사이트에는 1~2분 뒤 반영
   location.reload();
 }
 
+/**
+ * 저장. changes 가 함수면 저장 직전에 부릅니다.
+ * manifest.json 은 저장 직전에 서버의 최신 내용을 다시 읽어 그 위에 이번 변경만 얹습니다
+ * → 다른 사람(다른 창)이 그 사이 추가한 DM이 덮어써져 사라지지 않게.
+ */
+const latestManifest = () => fetchJSON(MANIFEST);
+
 async function commit(changes, button) {
   if (button) setBusy([button], true);
   try {
-    await saveChanges(changes);
+    await saveChanges(typeof changes === "function" ? await changes() : changes);
     afterSave();
   } catch (error) {
     toast(error.message);
@@ -113,17 +120,25 @@ function deleteTemplate(folder) {
     title: `'${title}' DM을 삭제할까요?`,
     message: "이 DM의 그림과 설정이 모두 지워져요. 실수로 지웠다면 GitHub 기록에서 되살릴 수 있어요.",
     ok: "삭제하기",
-    onOk: () => commit({
-      message: `DM 삭제: ${title} (${folder})`,
-      write: [jsonFile(MANIFEST, { ...manifest, templates: manifest.templates.filter(entry => entry.folder !== folder) })],
-      remove: [`templates/${folder}/`]
+    onOk: () => commit(async () => {
+      const fresh = await latestManifest();
+      return {
+        message: `DM 삭제: ${title} (${folder})`,
+        write: [jsonFile(MANIFEST, { ...fresh, templates: fresh.templates.filter(entry => entry.folder !== folder) })],
+        remove: [`templates/${folder}/`]
+      };
     })
   });
 }
 
 function saveOrder(button) {
-  const entries = new Map(manifest.templates.map(entry => [entry.folder, entry]));
-  commit({ message: "DM 순서 변경", write: [jsonFile(MANIFEST, { ...manifest, templates: order.map(folder => entries.get(folder)) })] }, button);
+  commit(async () => {
+    const fresh = await latestManifest();
+    const entries = new Map(fresh.templates.map(entry => [entry.folder, entry]));
+    // 그 사이 새로 생긴 DM은 맨 앞에 두고, 그 사이 지워진 DM은 뺍니다
+    const added = fresh.templates.filter(entry => !order.includes(entry.folder));
+    return { message: "DM 순서 변경", write: [jsonFile(MANIFEST, { ...fresh, templates: [...added, ...order.filter(folder => entries.has(folder)).map(folder => entries.get(folder))] })] };
+  }, button);
 }
 
 /* ---------- 카테고리 ---------- */
@@ -156,7 +171,13 @@ function saveThemes(button) {
   const names = themes.map(theme => theme.name.trim());
   if (names.some(name => !name)) return toast("카테고리 이름을 모두 적어 주세요");
   if (new Set(names).size !== names.length) return toast("같은 이름의 카테고리가 있어요");
-  commit({ message: "카테고리 변경", write: [jsonFile(MANIFEST, { ...manifest, themes: themes.map((theme, i) => ({ ...theme, name: names[i] })) })] }, button);
+  commit(async () => {
+    const [fresh, { templates: latest }] = await Promise.all([latestManifest(), loadCatalog({ includeHidden: true })]);
+    const kept = new Set(themes.map(theme => theme.id));
+    const inUse = fresh.themes.filter(theme => !kept.has(theme.id) && latest.some(t => t.themes.includes(theme.id)));
+    if (inUse.length) throw new Error(`'${inUse.map(t => t.name).join(", ")}' 카테고리를 쓰는 DM이 있어 지울 수 없어요. 새로고침 후 다시 해 주세요`);
+    return { message: "카테고리 변경", write: [jsonFile(MANIFEST, { ...fresh, themes: themes.map((theme, i) => ({ ...theme, name: names[i] })) })] };
+  }, button);
 }
 
 /* ---------- 화면 전환 ---------- */

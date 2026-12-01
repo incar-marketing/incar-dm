@@ -6,13 +6,13 @@
  * 미리보기는 사용자 화면과 같은 renderDM 으로 그려서, 저장될 DM과 똑같이 보입니다.
  * 새 DM은 templates/_sample/template.json 을 시작 값으로 씁니다.
  */
-import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261130h";
-import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261130h";
-import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261130h";
-import { saveChanges, jsonFile } from "./api.js?v=20261130h";
-import { confirmDialog } from "./dialog.js?v=20261130h";
-import { readPptLayout } from "./pptx.js?v=20261130h";
-import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261130h";
+import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261201a";
+import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261201a";
+import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261201a";
+import { saveChanges, jsonFile } from "./api.js?v=20261201a";
+import { confirmDialog } from "./dialog.js?v=20261201a";
+import { readPptLayout } from "./pptx.js?v=20261201a";
+import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261201a";
 
 export const STATUS_LABEL = { published: "공개", draft: "시안", hidden: "비공개" };
 const STATUS_HINT = { published: "목록에 보이고 저장할 수 있어요", draft: "목록에 '시안'으로 보이고 저장은 막혀요", hidden: "목록에서 빠져요" };
@@ -459,7 +459,11 @@ export async function renderForm(root, { manifest, templates, template, onDone }
       if (!isNew && oldPpt && oldPpt !== "dm.pptx" && !saved.backgrounds.some(bg => bg.ppt === oldPpt)) remove.push(`${dir}${oldPpt}`);
     }
     write.push(jsonFile(`${dir}template.json`, saved));
-    if (isNew) write.push(jsonFile("templates/manifest.json", { ...manifest, templates: [{ folder }, ...manifest.templates] }));
+    if (isNew) {   // 저장 직전 최신 manifest 위에 추가 (그 사이 다른 창에서 바뀐 내용을 덮어쓰지 않게)
+      const fresh = await fetchJSON("templates/manifest.json");
+      if (fresh.templates.some(entry => entry.folder === folder)) throw new Error("같은 폴더 이름이 이미 있어요");
+      write.push(jsonFile("templates/manifest.json", { ...fresh, templates: [{ folder }, ...fresh.templates] }));
+    }
     return { message: `${isNew ? "DM 등록" : "DM 수정"}: ${saved.title} (${folder})`, write, remove };
   }
 
