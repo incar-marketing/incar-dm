@@ -1,17 +1,18 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ko">
 <head>
 
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NMFJDMLM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>고객 DM | 인카금융서비스</title>
-
-<link rel="preload" href="assets/fonts/SUIT-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=20261130h">
-<link rel="stylesheet" href="assets/css/base.css?v=20261130h">
-<link rel="stylesheet" href="assets/css/components.css?v=20261130h">
-<link rel="stylesheet" href="assets/css/pages.css?v=20261130h">
-<link rel="stylesheet" href="assets/css/cis-theme.css?v=20261130h">
 
 <!-- 브라우저 탭 제목 및 파비콘 -->
 <title>DM STUDIO | 인카금융서비스</title>
@@ -30,18 +31,20 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://incar-marketing.github.io/incar-dm/">
 
+<!-- 폰트 및 스타일 -->
+<link rel="preload" href="assets/fonts/SUIT-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261130h">
+<link rel="stylesheet" href="assets/css/base.css?v=20261130h">
+<link rel="stylesheet" href="assets/css/components.css?v=20261130h">
+<link rel="stylesheet" href="assets/css/pages.css?v=20261130h">
+<link rel="stylesheet" href="assets/css/cis-theme.css?v=20261130h">
+
+<!-- 메인 스크립트 -->
 <script type="module" src="assets/js/main.js?v=20261130h"></script>
+
 </head>
 
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NMFJDMLM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
 <body>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NSV2ZG94" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="site-header">
   <div class="site-header__inner">
     <button type="button" class="brand" id="home-button" aria-label="고객 DM 처음 화면으로">
@@ -51,7 +54,9 @@
     <p class="site-header__description">고객과의 소통을 이어주는 매월 새로운 DM</p>
   </div>
 </header>
+
 <main id="app" class="site-main"></main>
+
 <footer class="site-footer">
   <div class="site-footer__inner">
     <img src="assets/images/footer-logo.svg" alt="인카금융서비스" width="200" height="30">
@@ -61,6 +66,7 @@
     </div>
   </div>
 </footer>
+
 <div id="layer"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
