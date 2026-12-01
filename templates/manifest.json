@@ -5,10 +5,6 @@
       "name": "계절"
     },
     {
-      "id": "insurance",
-      "name": "보험"
-    },
-    {
       "id": "health",
       "name": "건강"
     },
@@ -19,19 +15,19 @@
   ],
   "templates": [
     {
+      "folder": "2026-12-blood-sugar"
+    },
+    {
+      "folder": "2026-12-ct-mri"
+    },
+    {
       "folder": "2026-12-clean-winter"
     },
     {
       "folder": "2026-12-dongji"
     },
     {
-      "folder": "2026-tax-benefits"
-    },
-    {
-      "folder": "2026-12-blood-sugar"
-    },
-    {
-      "folder": "2026-12-ct-mri"
+      "folder": "2026-11-autumn"
     }
   ]
 }
