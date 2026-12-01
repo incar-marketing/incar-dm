@@ -1,0 +1,61 @@
+{
+  "title": "달라진 연말정산 혜택",
+  "uploadedAt": "2026-12-01",
+  "themes": [
+    "finance"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1603
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "26년 연말정산 혜택",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{agentName}",
+      "x": 735,
+      "y": 1306,
+      "maxWidth": 400,
+      "font": "dotum",
+      "size": 50,
+      "color": "#111b5e",
+      "align": "right",
+      "weight": 600,
+      "title": {
+        "text": "{agentTitle}",
+        "font": "dotum",
+        "size": 32,
+        "weight": 500,
+        "color": "#5b8ac8",
+        "gap": 13,
+        "letterSpacing": -0.5
+      }
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 733,
+      "y": 1355,
+      "maxWidth": 400,
+      "font": "dotum",
+      "size": 36,
+      "weight": 700,
+      "color": "#111b5e",
+      "align": "right",
+      "letterSpacing": -0.2
+    }
+  ]
+}
