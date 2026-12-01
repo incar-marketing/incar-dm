@@ -19,13 +19,13 @@
   ],
   "templates": [
     {
-      "folder": "2026-tax-benefits"
-    },
-    {
       "folder": "2026-12-clean-winter"
     },
     {
       "folder": "2026-12-dongji"
+    },
+    {
+      "folder": "2026-tax-benefits"
     },
     {
       "folder": "2026-12-blood-sugar"
