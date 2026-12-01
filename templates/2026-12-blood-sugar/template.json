@@ -28,9 +28,9 @@
     {
       "text": "{agentName}",
       "x": 724,
-      "y": 1296,
+      "y": 1321,
       "font": "suit",
-      "size": 44,
+      "size": 39.5,
       "weight": 700,
       "color": "#142c84",
       "align": "right",
@@ -46,9 +46,9 @@
     {
       "text": "{agentPhone}",
       "x": 724,
-      "y": 1352,
+      "y": 1364,
       "font": "suit",
-      "size": 34,
+      "size": 33,
       "weight": 500,
       "color": "#142c84",
       "align": "right"
