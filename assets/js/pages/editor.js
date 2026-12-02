@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261202a";
-import { FIELDS, withDefaults } from "../templates.js?v=20261202a";
-import { renderDM } from "../renderer.js?v=20261202a";
-import { createAndSave } from "../download.js?v=20261202a";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202a";
+import { store } from "../store.js?v=20261202b";
+import { FIELDS, withDefaults } from "../templates.js?v=20261202b";
+import { renderDM } from "../renderer.js?v=20261202b";
+import { createAndSave } from "../download.js?v=20261202b";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202b";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -97,7 +97,7 @@ export function renderEditor(root, template, catalog, nav) {
         <div class="customers__actions">
           <button type="button" class="btn btn--dashed" data-action="add">＋ 고객 추가</button>
         </div>
-        <p class="field__error" id="customers-error" role="alert" hidden>고객 이름을 한 명 이상 적어 주세요.</p>
+        <p class="field__error" id="customers-error" role="alert" hidden>고객명을 입력해야 고객 추가가 가능합니다.</p>
       </div>` : ""}`;
   }
 
@@ -203,7 +203,10 @@ export function renderEditor(root, template, catalog, nav) {
     if (action === "all") return nav.goHome(true);
     if (action === "profile") return openProfileModal({ first: false, onSaved: () => { paintBody(); drawPreview(); } });
     if (action === "add") {
-      if (!store.customerNames.length) return toast("고객 이름을 먼저 입력해야 고객을 추가할 수 있어요.");
+      if (!store.customerNames.length) {   // 이름 없이 '고객 추가' → 버튼 아래 안내 + 첫 칸으로
+        body.querySelector("#customers-error").hidden = false;
+        return body.querySelector(".customer__input")?.focus();
+      }
       const empty = store.customers.findIndex(n => !n.trim());
       if (empty < 0) store.setCustomers([...store.customers, ""]);
       return drawRows(empty < 0 ? store.customers.length - 1 : empty);
