@@ -3,11 +3,11 @@
  *   #/            DM 고르기
  *   #/dm/<폴더>    DM 만들기
  */
-import { loadCatalog } from "./templates.js?v=20261201a";
-import { store } from "./store.js?v=20261201a";
-import { openProfileModal, toast } from "./ui.js?v=20261201a";
-import { renderGallery, resetGallery } from "./pages/gallery.js?v=20261201a";
-import { renderEditor } from "./pages/editor.js?v=20261201a";
+import { loadCatalog } from "./templates.js?v=20261202a";
+import { store } from "./store.js?v=20261202a";
+import { openProfileModal, toast } from "./ui.js?v=20261202a";
+import { renderGallery, resetGallery } from "./pages/gallery.js?v=20261202a";
+import { renderEditor } from "./pages/editor.js?v=20261202a";
 
 const app = document.getElementById("app");
 let catalog = null;

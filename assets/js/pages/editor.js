@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261201a";
-import { FIELDS, withDefaults } from "../templates.js?v=20261201a";
-import { renderDM } from "../renderer.js?v=20261201a";
-import { createAndSave } from "../download.js?v=20261201a";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261201a";
+import { store } from "../store.js?v=20261202a";
+import { FIELDS, withDefaults } from "../templates.js?v=20261202a";
+import { renderDM } from "../renderer.js?v=20261202a";
+import { createAndSave } from "../download.js?v=20261202a";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202a";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -92,7 +92,7 @@ export function renderEditor(root, template, catalog, nav) {
         <button type="button" class="btn btn--text btn--sm" data-action="profile">+ 정보수정</button></div>
       ${usesCustomer ? `
       <div class="customers">
-        <div class="customers__head"><strong id="customers-title">받는 고객</strong><b class="count" hidden></b></div>
+        <div class="customers__head"><strong id="customers-title">받는 고객</strong><b class="count" hidden></b><small class="customers__hint">* 고객명을 입력하지 않으면 '고객님께'로 다운로드돼요.</small></div>
         <ol class="customers__list" aria-labelledby="customers-title"></ol>
         <div class="customers__actions">
           <button type="button" class="btn btn--dashed" data-action="add">＋ 고객 추가</button>
@@ -169,15 +169,8 @@ export function renderEditor(root, template, catalog, nav) {
 
   /* ----- 저장 ----- */
   async function save(kind, buttons) {
-    const names = usesCustomer ? store.customerNames : [""];
-    if (!names.length) {
-      if (done) { done = null; paintBody(); }
-      body.querySelector("#customers-error").hidden = false;
-      const first = body.querySelector(".customer__input");
-      first.classList.add("is-invalid");
-      first.focus();
-      return;
-    }
+    // 고객 이름을 하나도 안 적었으면 이름 없이 1장 ("고객님께")
+    const names = usesCustomer && store.customerNames.length ? store.customerNames : [""];
     const labels = buttons.map(b => b.querySelector("strong").innerHTML);
     setBusy(buttons, true);
     try {
@@ -210,6 +203,7 @@ export function renderEditor(root, template, catalog, nav) {
     if (action === "all") return nav.goHome(true);
     if (action === "profile") return openProfileModal({ first: false, onSaved: () => { paintBody(); drawPreview(); } });
     if (action === "add") {
+      if (!store.customerNames.length) return toast("고객 이름을 먼저 입력해야 고객을 추가할 수 있어요.");
       const empty = store.customers.findIndex(n => !n.trim());
       if (empty < 0) store.setCustomers([...store.customers, ""]);
       return drawRows(empty < 0 ? store.customers.length - 1 : empty);

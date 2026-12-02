@@ -4,7 +4,7 @@
  *
  * 그리는 순서: 배경 이미지(고정 문구 포함) → 바뀌는 글자(texts) → 회사 로고
  */
-import { assetUrl } from "./templates.js?v=20261201a";
+import { assetUrl } from "./templates.js?v=20261202a";
 
 /** DM 안에 들어가는 회사 로고 모양. car = 로고 그림 안 'CAR' 글자의 위·아래 위치(px) */
 export const LOGO_SHAPES = [
@@ -83,8 +83,24 @@ function splitText(text, values) {
   return parts;
 }
 
+/**
+ * 받는 사람(이미지)에서는 비어 있는 표시를 붙은 띄어쓰기와 함께 뺍니다
+ * 예) 고객 이름을 비우면 "{customerName} 고객님께" → "고객님께"
+ */
+function dropEmpty(parts) {
+  const out = [];
+  parts.forEach((part, i) => {
+    if (!part.token || part.text) return out.push(part);
+    const next = parts[i + 1];
+    if (next && !next.token) parts[i + 1] = { ...next, text: next.text.replace(/^\s+/, "") };
+    else if (out.length && !out[out.length - 1].token) out[out.length - 1] = { ...out[out.length - 1], text: out[out.length - 1].text.replace(/\s+$/, "") };
+  });
+  return out.filter(part => part.token || part.text);
+}
+
 function drawText(ctx, item, values, { preview, placeholders }) {
-  const parts = splitText(item.text, values).map(part =>
+  const split = splitText(item.text, values);
+  const parts = (preview ? split : dropEmpty(split)).map(part =>
     part.token && !part.text && preview ? { ...part, text: placeholders[part.token] || part.token, empty: true } : part);
   let size = item.size;
   const spacing = item.letterSpacing || 0;
@@ -131,10 +147,10 @@ export function groupRoom(item, dmWidth, margin = 24) {
  */
 function drawGroup(ctx, item, values, { preview, placeholders }, dmWidth) {
   const title = item.title;
-  const fill = (text, style) => splitText(text, values).map(part =>
+  const fill = (text, style) => (preview ? splitText(text, values) : dropEmpty(splitText(text, values))).map(part =>
     (part.token && !part.text && preview ? { ...part, text: placeholders[part.token] || part.token, empty: true, style } : { ...part, style }));
   const parts = [...fill(item.text, item), ...fill(title.text, title)];
-  const nameCount = splitText(item.text, values).length;
+  const nameCount = fill(item.text, item).length;
   const measure = k => parts.map(part => {
     ctx.font = fontSpec(part.style, part.style.size * k);
     return ctx.measureText(part.text).width + (part.style.letterSpacing || 0) * k * [...part.text].length;
