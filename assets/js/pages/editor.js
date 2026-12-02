@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261202b";
-import { FIELDS, withDefaults } from "../templates.js?v=20261202b";
-import { renderDM } from "../renderer.js?v=20261202b";
-import { createAndSave } from "../download.js?v=20261202b";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202b";
+import { store } from "../store.js?v=20261202c";
+import { FIELDS, withDefaults } from "../templates.js?v=20261202c";
+import { renderDM } from "../renderer.js?v=20261202c";
+import { createAndSave } from "../download.js?v=20261202c";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202c";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -97,7 +97,7 @@ export function renderEditor(root, template, catalog, nav) {
         <div class="customers__actions">
           <button type="button" class="btn btn--dashed" data-action="add">＋ 고객 추가</button>
         </div>
-        <p class="field__error" id="customers-error" role="alert" hidden>고객명을 입력해야 고객 추가가 가능합니다.</p>
+        <p class="field__error" id="customers-error" role="alert" hidden>고객명을 입력해야 고객 추가가 가능해요.</p>
       </div>` : ""}`;
   }
 
