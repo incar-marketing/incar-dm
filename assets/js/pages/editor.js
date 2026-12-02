@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261202c";
-import { FIELDS, withDefaults } from "../templates.js?v=20261202c";
-import { renderDM } from "../renderer.js?v=20261202c";
-import { createAndSave } from "../download.js?v=20261202c";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202c";
+import { store } from "../store.js?v=20261202d";
+import { FIELDS, withDefaults } from "../templates.js?v=20261202d";
+import { renderDM } from "../renderer.js?v=20261202d";
+import { createAndSave } from "../download.js?v=20261202d";
+import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261202d";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -92,7 +92,7 @@ export function renderEditor(root, template, catalog, nav) {
         <button type="button" class="btn btn--text btn--sm" data-action="profile">+ 정보수정</button></div>
       ${usesCustomer ? `
       <div class="customers">
-        <div class="customers__head"><strong id="customers-title">받는 고객</strong><b class="count" hidden></b><small class="customers__hint">* 고객명을 입력하지 않으면 '고객님께'로 다운로드돼요.</small></div>
+        <div class="customers__head"><strong id="customers-title">받는 고객</strong><b class="count" hidden></b><small class="customers__hint">* 입력하지 않으면 '고객님께'로 다운로드돼요.</small></div>
         <ol class="customers__list" aria-labelledby="customers-title"></ol>
         <div class="customers__actions">
           <button type="button" class="btn btn--dashed" data-action="add">＋ 고객 추가</button>
