@@ -13,6 +13,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
  
 <meta charset="utf-8">
+<script>
+  /* 카카오톡 안 브라우저는 이미지 저장(다운로드)을 지원하지 않아요 → 휴대폰 기본 브라우저(크롬·사파리)로 다시 열기 */
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <!-- 브라우저 탭 제목 및 파비콘 -->
