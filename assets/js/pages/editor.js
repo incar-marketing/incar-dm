@@ -180,7 +180,15 @@ export function renderEditor(root, template, catalog, nav) {
       if (result.status === "cancelled") return toast("저장을 취소했어요");
       if (result.status === "failed") return toast("저장하지 못했어요. 잠시 후 다시 눌러 주세요");
       store.addRecent(template.id);
-      track("dm_download", { template: template.id, format: kind, count: result.count, background: choice.background, logo: choice.logo });
+      track("dm_download", {
+        template: template.id,
+        format: kind,
+        count: result.count,
+        background: choice.background,
+        logo: choice.logo,
+        has_customer_name: names.some(name => name.trim()) ? "yes" : "no",
+        named_customer_count: names.filter(name => name.trim()).length
+      });
       done = { kind, count: result.count, first: names[0], shared: result.status === "shared" };
       paintBody();
       if (kind === "pptx" && !result.filled) toast("이 기기에서는 이름을 넣지 못해 원본 PPT로 저장했어요");
