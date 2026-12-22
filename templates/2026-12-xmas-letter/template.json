@@ -1,5 +1,5 @@
 {
-  "title": "Merry Christmas 편지",
+  "title": "크리스마스 편지",
   "uploadedAt": "2026-12-22",
   "themes": [
     "season"
@@ -30,7 +30,7 @@
       "x": 650.8,
       "y": 1087.6,
       "font": "dotum",
-      "size": 40.0,
+      "size": 40,
       "weight": 700,
       "color": "#111111",
       "align": "right",
@@ -47,7 +47,7 @@
     {
       "text": "{agentPhone}",
       "x": 652.4,
-      "y": 1134.0,
+      "y": 1134,
       "font": "suit",
       "size": 34.5,
       "weight": 500,
