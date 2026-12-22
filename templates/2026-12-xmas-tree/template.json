@@ -28,7 +28,7 @@
     {
       "text": "{agentName}",
       "x": 650.6,
-      "y": 1000.6,
+      "y": 995.6,
       "font": "buri",
       "size": 45.2,
       "weight": 700,
@@ -47,7 +47,7 @@
     {
       "text": "{agentPhone}",
       "x": 651.4,
-      "y": 1039.4,
+      "y": 1044.4,
       "font": "suit",
       "size": 38.3,
       "weight": 500,
