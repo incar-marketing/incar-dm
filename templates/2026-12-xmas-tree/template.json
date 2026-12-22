@@ -1,0 +1,69 @@
+{
+  "title": "별빛 크리스마스",
+  "uploadedAt": "2026-12-22",
+  "themes": [
+    "season"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1665
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "2612-xmas-tree",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "customerName",
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{customerName} 고객님, 별빛처럼",
+      "x": 400,
+      "y": 215.6,
+      "font": "dotum",
+      "size": 57.0,
+      "weight": 600,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "text": "{agentName}",
+      "x": 650.6,
+      "y": 1000.6,
+      "font": "buri",
+      "size": 45.2,
+      "weight": 700,
+      "color": "#111111",
+      "align": "right",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "buri",
+        "size": 32.0,
+        "weight": 600,
+        "color": "#111111",
+        "gap": 9.2
+      },
+      "maxGroupWidth": 360
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 651.4,
+      "y": 1039.4,
+      "font": "suit",
+      "size": 38.3,
+      "weight": 500,
+      "color": "#2171cc",
+      "align": "right"
+    }
+  ]
+}

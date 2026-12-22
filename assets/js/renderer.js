@@ -4,7 +4,7 @@
  *
  * 그리는 순서: 배경 이미지(고정 문구 포함) → 바뀌는 글자(texts) → 회사 로고
  */
-import { assetUrl } from "./templates.js?v=20261202e";
+import { assetUrl } from "./templates.js?v=20261222a";
 
 /** DM 안에 들어가는 회사 로고 모양. car = 로고 그림 안 'CAR' 글자의 위·아래 위치(px) */
 export const LOGO_SHAPES = [
@@ -158,7 +158,8 @@ function drawGroup(ctx, item, values, { preview, placeholders }, dmWidth) {
   const gap = title.gap ?? item.size * 0.25;
   let k = 1;
   let widths = measure(k);
-  const room = groupRoom(item, dmWidth);
+  // 디자인상 넘으면 안 되는 폭(maxGroupWidth)이 있으면 그 안으로, 없으면 DM 가장자리까지
+  const room = Math.min(groupRoom(item, dmWidth), item.maxGroupWidth || Infinity);
   const totalOf = (w, scale) => w.reduce((a, b) => a + b, 0) + gap * scale;
   if (totalOf(widths, 1) > room) {
     k = room / totalOf(widths, 1);

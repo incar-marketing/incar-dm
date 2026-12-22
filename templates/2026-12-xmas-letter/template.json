@@ -1,0 +1,58 @@
+{
+  "title": "Merry Christmas 편지",
+  "uploadedAt": "2026-12-22",
+  "themes": [
+    "season"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1665
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "2612-xmas-letter",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{agentName}",
+      "x": 650.8,
+      "y": 1087.6,
+      "font": "dotum",
+      "size": 40.0,
+      "weight": 700,
+      "color": "#111111",
+      "align": "right",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "dotum",
+        "size": 28.6,
+        "weight": 600,
+        "color": "#111111",
+        "gap": 8.4
+      },
+      "maxGroupWidth": 250
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 652.4,
+      "y": 1134.0,
+      "font": "suit",
+      "size": 34.5,
+      "weight": 500,
+      "color": "#4163ab",
+      "align": "right"
+    }
+  ]
+}
