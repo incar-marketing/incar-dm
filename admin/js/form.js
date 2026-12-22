@@ -6,13 +6,13 @@
  * 미리보기는 사용자 화면과 같은 renderDM 으로 그려서, 저장될 DM과 똑같이 보입니다.
  * 새 DM은 templates/_sample/template.json 을 시작 값으로 씁니다.
  */
-import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261222a";
-import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261222a";
-import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261222a";
-import { saveChanges, jsonFile } from "./api.js?v=20261222a";
-import { confirmDialog } from "./dialog.js?v=20261222a";
-import { readPptLayout } from "./pptx.js?v=20261222a";
-import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261222a";
+import { FIELDS, STATUSES, NEW_DAYS, validate, fetchJSON } from "../../assets/js/templates.js?v=20261222b";
+import { renderDM, FONT_WEIGHTS, nearestWeight } from "../../assets/js/renderer.js?v=20261222b";
+import { escapeHtml, setBusy, toast } from "../../assets/js/ui.js?v=20261222b";
+import { saveChanges, jsonFile } from "./api.js?v=20261222b";
+import { confirmDialog } from "./dialog.js?v=20261222b";
+import { readPptLayout } from "./pptx.js?v=20261222b";
+import { prepareBackground, eraseMarks, makeThumbnail, blobToBase64, IMAGE_RULES } from "./images.js?v=20261222b";
 
 export const STATUS_LABEL = { published: "공개", draft: "시안", hidden: "비공개" };
 const STATUS_HINT = { published: "목록에 보이고 저장할 수 있어요", draft: "목록에 '시안'으로 보이고 저장은 막혀요", hidden: "목록에서 빠져요" };
@@ -21,7 +21,7 @@ const FONT_LABEL = { suit: "SUIT (고딕)", buri: "아리따 부리", dotum: "�
 const ALIGN_LABEL = { left: "왼쪽 기준", center: "가운데 기준", right: "오른쪽 기준" };
 const WEIGHT_LABEL = { 100: "Thin", 200: "ExtraLight", 250: "Thin", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Heavy" };
 /** 미리보기·썸네일에 넣는 예시 값 (실제 개인정보를 쓰지 않습니다) */
-const SAMPLE = { customerName: "홍길동", agentName: "김인카", agentPhone: "010.1234.5678", agentTitle: "Financial Advisor" };
+const SAMPLE = { customerName: "홍길동", agentName: "김인카", agentPhone: "010.1234.5678", agentTitle: "FA" };
 const DM_WIDTH = 800;   // 글자 위치(x·y)를 재는 기준 폭
 const FOLDER_RULE = /^[a-z0-9][a-z0-9-]*$/;
 const NUMBER_KEYS = ["x", "y", "size", "maxWidth", "letterSpacing", "weight", "gap"];

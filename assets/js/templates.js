@@ -17,7 +17,7 @@ export const FIELDS = {
   agentName: { label: "내 이름", placeholder: "내 이름", source: "profile", maxLength: 20 },
   agentPhone: { label: "내 연락처", placeholder: "휴대폰 번호", source: "profile", format: "phone" },
   // 직함은 DM에서 이름 오른쪽에 붙어 그려집니다 (이름 줄의 title 설정). 비우면 fallback 을 씁니다
-  agentTitle: { label: "직함", placeholder: "Financial Advisor", source: "profile", maxLength: 30, fallback: "Financial Advisor" }
+  agentTitle: { label: "직함", placeholder: "FA", source: "profile", maxLength: 30, fallback: "FA" }
 };
 
 /** 설계사가 비워 둔 값에 기본값을 채웁니다 (미리보기·사진·PPT 모두 이 값을 씀) */
