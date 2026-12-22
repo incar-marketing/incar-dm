@@ -20,22 +20,11 @@
     }
   ],
   "fields": [
-    "customerName",
     "agentName",
     "agentPhone",
     "agentTitle"
   ],
   "texts": [
-    {
-      "text": "{customerName} 고객님, 별빛처럼",
-      "x": 400,
-      "y": 215.6,
-      "font": "dotum",
-      "size": 57.0,
-      "weight": 600,
-      "color": "#ffffff",
-      "align": "center"
-    },
     {
       "text": "{agentName}",
       "x": 650.6,
