@@ -103,9 +103,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   if (window.top !== window) return;   // 다른 화면 안(미리보기 등)에서는 띄우지 않음
   if (!/DaumApps|KAKAOTALK|NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua)) return;
   var isKakao = /KAKAOTALK/i.test(ua), isAndroid = /Android/i.test(ua);
+  // 갤럭시는 삼성 인터넷(기본 설치·삭제 불가)으로 → 크롬이 없는 폰에서 플레이스토어로 가는 일 없음. 그 외 안드로이드는 크롬
+  var isGalaxy = isAndroid && /SM-|SAMSUNG|Galaxy/i.test(ua);
+  var pkg = isGalaxy ? "com.sec.android.app.sbrowser" : "com.android.chrome";
   var box = document.getElementById("inapp"), btn = document.getElementById("inapp-open"), msg = document.getElementById("inapp-msg");
   var url = location.href.split("#")[0];
   if (!isKakao && !isAndroid) btn.textContent = "주소 복사하기";   // 아이폰 앱 안: 강제로 열 방법이 없어 주소 복사 → 사파리
+  else if (!isKakao && isGalaxy) btn.textContent = "삼성 인터넷으로 열기";
   box.hidden = false;
   function copy(done) {
     var fallback = function () {
@@ -123,7 +127,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     document.addEventListener("visibilitychange", function () { left = true; }, { once: true });
     location.href = isKakao
       ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(url)
-      : "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+      : "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=" + pkg + ";end";
     setTimeout(function () {   // 2초 지나도 화면이 그대로면(앱이 막았거나 크롬이 없음) 주소를 복사해 두고 안내
       if (left || document.hidden) return;
       copy(function (ok) { say(ok ? "열리지 않았어요. 주소를 복사해 두었으니 다른 브라우저에 붙여 넣어 주세요." : "열리지 않았어요. 이 주소를 다른 브라우저에서 열어 주세요: " + url); });
