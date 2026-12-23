@@ -36,9 +36,27 @@
   .sheet { margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
   .sheet img { display: block; max-width: 100%; max-height: 45vh; margin: 0 auto 8px; border: 1px solid var(--line); }
   .copy-row button { background: #2b3b6b; }
+  /* 앱 안 브라우저 안내 띠 (운영 반영 전 시안 테스트) */
+  #inapp { position: sticky; top: 0; z-index: 50; background: #fff7e0; border-bottom: 1px solid #f0d58a; padding: 12px 16px; }
+  #inapp p { margin: 0 32px 8px 0; font-size: 14px; line-height: 1.45; color: #3a2f12; }
+  #inapp p b { color: var(--navy); }
+  #inapp .row { display: flex; gap: 8px; }
+  #inapp .row button { flex: 1; min-height: 40px; border-radius: 10px; font-size: 14px; }
+  #inapp .row .s { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  #inapp .x { position: absolute; right: 8px; top: 6px; width: auto; min-height: 0; padding: 4px 8px; background: none; color: #8a7a4a; font-size: 18px; }
+  #inapp .msg { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
 </style>
 </head>
 <body>
+<div id="inapp" hidden role="region" aria-label="브라우저 안내">
+  <button type="button" class="x" id="inapp-close" aria-label="닫기">✕</button>
+  <p>⚠️ 이 앱에서는 사진 저장이 안 될 수 있어요.<br><b>크롬이나 삼성 인터넷</b>에서 열어 주세요.</p>
+  <div class="row">
+    <button type="button" id="inapp-chrome">크롬으로 열기</button>
+    <button type="button" class="s" id="inapp-copy">주소 복사</button>
+  </div>
+  <p class="msg" id="inapp-msg" hidden></p>
+</div>
 <main>
   <h1>다운로드 테스트</h1>
   <p class="lead">같은 그림을 세 가지 방법으로 내려받아 봅니다. 버튼을 <b>하나씩</b> 누르고, 사진이 실제로 저장됐는지 <b>갤러리·내 파일 앱</b>에서 직접 확인해 주세요.</p>
@@ -72,6 +90,12 @@
     <button type="button" id="t3">3번 다운로드</button>
     <div class="sheet" id="sheet3" hidden></div>
     <div class="log" id="log3" aria-live="polite">대기 중</div>
+  </section>
+
+  <section class="card" aria-labelledby="inapp-title">
+    <h2 id="inapp-title">4. 다른 브라우저로 열기 안내</h2>
+    <p class="desc">앱 안 브라우저(다음·네이버·밴드 등)로 열면 화면 맨 위에 노란 안내가 떠요. <b>크롬으로 열기</b>를 눌러 크롬이 열리는지, <b>주소 복사</b>가 되는지 확인해 주세요.</p>
+    <div class="log" id="log4" aria-live="polite">대기 중</div>
   </section>
 
   <section class="card" aria-labelledby="js-title">
@@ -269,6 +293,50 @@
     }
   });
 
+  /* ---------- 4. 앱 안 브라우저 안내 띠 ----------
+     자동으로 넘기지 않고, 앱 안 브라우저일 때만 안내 + 버튼. (?inapp=1 로 일반 브라우저에서도 미리보기) */
+  const IN_APP = /DaumApps|KAKAOTALK|NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|; wv\)/i;
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const forced = new URLSearchParams(location.search).has("inapp");
+  const inApp = IN_APP.test(ua) || forced;
+  log("log4", inApp ? `앱 안 브라우저로 판단 → 안내 띠 표시${forced ? " (미리보기)" : ""}` : "일반 브라우저로 판단 → 안내 띠 숨김", inApp ? "warn" : "ok");
+  const bar = $("inapp"), msg = $("inapp-msg");
+  const say = text => { msg.textContent = text; msg.hidden = false; };
+  if (inApp) {
+    bar.hidden = false;
+    if (!isAndroid) $("inapp-chrome").hidden = true;   // 아이폰 앱 안에서는 강제로 열 방법이 없어 '주소 복사'만
+    if (isIOS) bar.querySelector("p").innerHTML = "⚠️ 이 앱에서는 사진 저장이 안 될 수 있어요.<br>주소를 복사해 <b>사파리</b>에서 열어 주세요.";
+  }
+  $("inapp-close").addEventListener("click", () => { bar.hidden = true; log("log4", "안내 띠 닫음"); });
+  $("inapp-chrome").addEventListener("click", () => {
+    const target = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+    log("log4", `크롬으로 열기 실행: ${target.slice(0, 60)}…`);
+    let left = false;
+    const onHide = () => { left = true; };
+    document.addEventListener("visibilitychange", onHide, { once: true });
+    try { location.href = target; }
+    catch (e) { log("log4", `크롬 열기 오류 ${errText(e)}`, "bad"); }
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", onHide);
+      if (left || document.hidden) log("log4", "화면이 다른 앱으로 넘어감 → 크롬이 열렸는지 확인해 주세요", "ok");
+      else { log("log4", "2초 동안 화면이 그대로 → 이 앱에서 막혔거나 크롬이 없음", "bad"); say("크롬이 열리지 않으면 '주소 복사'를 누르고 삼성 인터넷이나 크롬에 붙여 넣어 주세요."); }
+    }, 2000);
+  });
+  $("inapp-copy").addEventListener("click", async () => {
+    const url = location.href.split("?")[0];
+    try { await navigator.clipboard.writeText(url); log("log4", "주소 복사 성공 (clipboard)", "ok"); }
+    catch (e) {
+      const ta = Object.assign(document.createElement("textarea"), { value: url });
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+      log("log4", ok ? "주소 복사 성공 (예전 방식)" : `주소 복사 실패 ${errText(e)}`, ok ? "ok" : "bad");
+      if (!ok) { say(url); return; }
+    }
+    say("주소를 복사했어요. 삼성 인터넷이나 크롬 주소창에 붙여 넣어 주세요.");
+  });
+
   /* ---------- 결과 복사 ---------- */
   $("copy").addEventListener("click", async () => {
     const text = [
@@ -279,6 +347,7 @@
       "", "[1번]", $("log1").innerText,
       "", "[2번]", $("log2").innerText,
       "", "[3번]", $("log3").innerText,
+      "", "[4번 안내 띠]", $("log4").innerText,
       "", "[오류]", $("logjs").innerText
     ].join("\n");
     try { await navigator.clipboard.writeText(text); $("copy").textContent = "복사됐어요 ✓"; }
