@@ -40,9 +40,7 @@
   #inapp { position: sticky; top: 0; z-index: 50; background: #fff7e0; border-bottom: 1px solid #f0d58a; padding: 12px 16px; }
   #inapp p { margin: 0 32px 8px 0; font-size: 14px; line-height: 1.45; color: #3a2f12; }
   #inapp p b { color: var(--navy); }
-  #inapp .row { display: flex; gap: 8px; }
-  #inapp .row button { flex: 1; min-height: 40px; border-radius: 10px; font-size: 14px; }
-  #inapp .row .s { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  #inapp #inapp-chrome { min-height: 46px; }
   #inapp .x { position: absolute; right: 8px; top: 6px; width: auto; min-height: 0; padding: 4px 8px; background: none; color: #8a7a4a; font-size: 18px; }
   #inapp .msg { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
 </style>
@@ -50,11 +48,8 @@
 <body>
 <div id="inapp" hidden role="region" aria-label="브라우저 안내">
   <button type="button" class="x" id="inapp-close" aria-label="닫기">✕</button>
-  <p>⚠️ 이 앱에서는 사진 저장이 안 될 수 있어요.<br><b>크롬이나 삼성 인터넷</b>에서 열어 주세요.</p>
-  <div class="row">
-    <button type="button" id="inapp-chrome">크롬으로 열기</button>
-    <button type="button" class="s" id="inapp-copy">주소 복사</button>
-  </div>
+  <p id="inapp-text">사진을 저장하려면 <b>크롬</b>에서 열어 주세요.</p>
+  <button type="button" id="inapp-chrome">크롬으로 열기</button>
   <p class="msg" id="inapp-msg" hidden></p>
 </div>
 <main>
@@ -94,7 +89,7 @@
 
   <section class="card" aria-labelledby="inapp-title">
     <h2 id="inapp-title">4. 다른 브라우저로 열기 안내</h2>
-    <p class="desc">앱 안 브라우저(다음·네이버·밴드 등)로 열면 화면 맨 위에 노란 안내가 떠요. <b>크롬으로 열기</b>를 눌러 크롬이 열리는지, <b>주소 복사</b>가 되는지 확인해 주세요.</p>
+    <p class="desc">앱 안 브라우저(다음·네이버·밴드 등)로 열면 화면 맨 위에 노란 안내가 떠요. <b>크롬으로 열기</b>를 눌러 크롬이 바로 열리는지 확인해 주세요.</p>
     <div class="log" id="log4" aria-live="polite">대기 중</div>
   </section>
 
@@ -303,13 +298,28 @@
   log("log4", inApp ? `앱 안 브라우저로 판단 → 안내 띠 표시${forced ? " (미리보기)" : ""}` : "일반 브라우저로 판단 → 안내 띠 숨김", inApp ? "warn" : "ok");
   const bar = $("inapp"), msg = $("inapp-msg");
   const say = text => { msg.textContent = text; msg.hidden = false; };
+  const pageUrl = location.href.split("?")[0];
+  async function copyUrl() {
+    try { await navigator.clipboard.writeText(pageUrl); return true; }
+    catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: pageUrl });
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch {}
+      ta.remove(); return ok;
+    }
+  }
   if (inApp) {
     bar.hidden = false;
-    if (!isAndroid) $("inapp-chrome").hidden = true;   // 아이폰 앱 안에서는 강제로 열 방법이 없어 '주소 복사'만
-    if (isIOS) bar.querySelector("p").innerHTML = "⚠️ 이 앱에서는 사진 저장이 안 될 수 있어요.<br>주소를 복사해 <b>사파리</b>에서 열어 주세요.";
+    // 아이폰 앱 안에서는 크롬을 강제로 열 방법이 없어 '주소 복사' 버튼으로 바꿔 사파리 안내
+    if (!isAndroid) { $("inapp-text").innerHTML = "사진을 저장하려면 <b>사파리</b>에서 열어 주세요."; $("inapp-chrome").textContent = "주소 복사하기"; }
   }
   $("inapp-close").addEventListener("click", () => { bar.hidden = true; log("log4", "안내 띠 닫음"); });
-  $("inapp-chrome").addEventListener("click", () => {
+  $("inapp-chrome").addEventListener("click", async () => {
+    if (!isAndroid) {
+      const ok = await copyUrl();
+      log("log4", ok ? "주소 복사 성공" : "주소 복사 실패", ok ? "ok" : "bad");
+      return say(ok ? "주소를 복사했어요. 사파리 주소창에 붙여 넣어 주세요." : pageUrl);
+    }
     const target = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
     log("log4", `크롬으로 열기 실행: ${target.slice(0, 60)}…`);
     let left = false;
@@ -317,24 +327,14 @@
     document.addEventListener("visibilitychange", onHide, { once: true });
     try { location.href = target; }
     catch (e) { log("log4", `크롬 열기 오류 ${errText(e)}`, "bad"); }
-    setTimeout(() => {
+    setTimeout(async () => {
       document.removeEventListener("visibilitychange", onHide);
-      if (left || document.hidden) log("log4", "화면이 다른 앱으로 넘어감 → 크롬이 열렸는지 확인해 주세요", "ok");
-      else { log("log4", "2초 동안 화면이 그대로 → 이 앱에서 막혔거나 크롬이 없음", "bad"); say("크롬이 열리지 않으면 '주소 복사'를 누르고 삼성 인터넷이나 크롬에 붙여 넣어 주세요."); }
+      if (left || document.hidden) return log("log4", "화면이 다른 앱으로 넘어감 → 크롬이 열렸는지 확인해 주세요", "ok");
+      // 크롬이 안 열린 경우에만: 주소를 자동 복사하고 한 줄 안내
+      const ok = await copyUrl();
+      log("log4", `2초 동안 화면이 그대로 → 이 앱에서 막혔거나 크롬이 없음 (주소 자동 복사 ${ok ? "성공" : "실패"})`, "bad");
+      say(ok ? "크롬이 열리지 않았어요. 주소를 복사해 두었으니 삼성 인터넷이나 크롬에 붙여 넣어 주세요." : `크롬이 열리지 않았어요. 이 주소를 다른 브라우저에서 열어 주세요: ${pageUrl}`);
     }, 2000);
-  });
-  $("inapp-copy").addEventListener("click", async () => {
-    const url = location.href.split("?")[0];
-    try { await navigator.clipboard.writeText(url); log("log4", "주소 복사 성공 (clipboard)", "ok"); }
-    catch (e) {
-      const ta = Object.assign(document.createElement("textarea"), { value: url });
-      document.body.append(ta); ta.select();
-      let ok = false; try { ok = document.execCommand("copy"); } catch {}
-      ta.remove();
-      log("log4", ok ? "주소 복사 성공 (예전 방식)" : `주소 복사 실패 ${errText(e)}`, ok ? "ok" : "bad");
-      if (!ok) { say(url); return; }
-    }
-    say("주소를 복사했어요. 삼성 인터넷이나 크롬 주소창에 붙여 넣어 주세요.");
   });
 
   /* ---------- 결과 복사 ---------- */
