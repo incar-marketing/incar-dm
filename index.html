@@ -76,5 +76,60 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <div id="layer"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- 앱 안 브라우저(다음·네이버·밴드·인스타 등) 안내 창
+     앱 안 브라우저 중 일부는 사진 저장(blob 다운로드)이 안 돼서, 이때만 가운데 창을 띄워 외부 브라우저로 넘깁니다.
+     삼성 인터넷·크롬·사파리로 연 사람에게는 뜨지 않습니다. 개인정보를 다루지 않습니다. -->
+<style>
+  .inapp { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--color-overlay); }
+  .inapp[hidden] { display: none; }
+  .inapp__box { width: 100%; max-width: 340px; padding: 28px 20px 20px; border-radius: 20px; background: var(--color-white); box-shadow: var(--shadow-modal); text-align: center; }
+  .inapp__icon { font-size: 34px; line-height: 1; margin-bottom: 12px; }
+  .inapp__text { margin: 0 0 20px; font-size: var(--text-md); font-weight: 700; line-height: 1.5; color: var(--color-primary); word-break: keep-all; }
+  .inapp__box .btn { width: 100%; }
+  .inapp__msg { margin: 12px 0 0; font-size: var(--text-xs); line-height: 1.5; color: var(--color-error); word-break: keep-all; }
+</style>
+<div class="inapp" id="inapp" role="dialog" aria-modal="true" aria-labelledby="inapp-text" hidden>
+  <div class="inapp__box">
+    <div class="inapp__icon" aria-hidden="true">📥</div>
+    <p class="inapp__text" id="inapp-text">지금 브라우저에서는<br>사진이 저장되지 않을 수 있어요.</p>
+    <button type="button" class="btn btn--primary" id="inapp-open">크롬으로 열기</button>
+    <p class="inapp__msg" id="inapp-msg" hidden></p>
+  </div>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  if (window.top !== window) return;   // 다른 화면 안(미리보기 등)에서는 띄우지 않음
+  if (!/DaumApps|KAKAOTALK|NAVER|BAND\/|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua)) return;
+  var isKakao = /KAKAOTALK/i.test(ua), isAndroid = /Android/i.test(ua);
+  var box = document.getElementById("inapp"), btn = document.getElementById("inapp-open"), msg = document.getElementById("inapp-msg");
+  var url = location.href.split("#")[0];
+  if (!isKakao && !isAndroid) btn.textContent = "주소 복사하기";   // 아이폰 앱 안: 강제로 열 방법이 없어 주소 복사 → 사파리
+  box.hidden = false;
+  function copy(done) {
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = url; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove(); done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+  function say(text) { msg.textContent = text; msg.hidden = false; }
+  btn.addEventListener("click", function () {
+    if (!isKakao && !isAndroid) return copy(function (ok) { say(ok ? "주소를 복사했어요. 사파리 주소창에 붙여 넣어 주세요." : url); });
+    var left = false;
+    document.addEventListener("visibilitychange", function () { left = true; }, { once: true });
+    location.href = isKakao
+      ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(url)
+      : "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+    setTimeout(function () {   // 2초 지나도 화면이 그대로면(앱이 막았거나 크롬이 없음) 주소를 복사해 두고 안내
+      if (left || document.hidden) return;
+      copy(function (ok) { say(ok ? "열리지 않았어요. 주소를 복사해 두었으니 다른 브라우저에 붙여 넣어 주세요." : "열리지 않았어요. 이 주소를 다른 브라우저에서 열어 주세요: " + url); });
+    }, 2000);
+  });
+})();
+</script>
 </body>
 </html>
