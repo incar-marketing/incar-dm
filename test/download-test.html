@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DM STUDIO 다운로드 테스트</title>
+<!--
+  다운로드 오류 원인 확인용 테스트 페이지 (운영 사이트 코드와 분리된 독립 파일)
+  - 운영 파일(index.html, assets/, admin/, templates/)을 불러오지 않습니다.
+  - 분석·통계 코드(GTM 등)를 넣지 않았습니다. 화면에 보이는 기록은 이 기기 밖으로 전송되지 않습니다.
+-->
+<style>
+  :root { --navy:#13296b; --line:#d6dbe8; --muted:#5b647a; --ok:#0a7a3d; --bad:#c62828; --warn:#a15c00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: #1b2233; background: #f4f6fb; line-height: 1.5; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { margin: 4px 0 4px; font-size: 21px; color: var(--navy); }
+  .lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; color: var(--navy); }
+  .card p.desc { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .env { font-size: 13px; }
+  .env dt { color: var(--muted); margin-top: 6px; }
+  .env dd { margin: 2px 0 0; word-break: break-all; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { padding: 3px 9px; border-radius: 999px; font-size: 12px; background: #eef1f8; color: var(--navy); }
+  .chip.on { background: #fff1d6; color: var(--warn); font-weight: 700; }
+  button { width: 100%; min-height: 52px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; color: #fff; background: var(--navy); cursor: pointer; }
+  button:disabled { opacity: .5; }
+  button.sub { min-height: 44px; margin-top: 8px; background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .log { margin: 10px 0 0; padding: 10px; min-height: 44px; border-radius: 10px; background: #f6f7fb; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .log .ok { color: var(--ok); } .log .bad { color: var(--bad); } .log .warn { color: var(--warn); }
+  .guide { font-size: 13px; color: #374056; background: #fffbea; border: 1px solid #f3e3a1; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .guide b { color: var(--navy); }
+  .sheet { margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
+  .sheet img { display: block; max-width: 100%; max-height: 45vh; margin: 0 auto 8px; border: 1px solid var(--line); }
+  .copy-row button { background: #2b3b6b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>다운로드 테스트</h1>
+  <p class="lead">같은 그림을 세 가지 방법으로 내려받아 봅니다. 버튼을 <b>하나씩</b> 누르고, 사진이 실제로 저장됐는지 <b>갤러리·내 파일 앱</b>에서 직접 확인해 주세요.</p>
+
+  <section class="card" aria-labelledby="env-title">
+    <h2 id="env-title">접속 환경</h2>
+    <dl class="env">
+      <dt>User-Agent</dt><dd id="ua"></dd>
+      <dt>공유 기능 (navigator.share / canShare 파일)</dt><dd id="share-support"></dd>
+    </dl>
+    <div class="chips" id="flags"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t1-title">
+    <h2 id="t1-title">1. 일반 파일 주소(HTTPS)로 다운로드</h2>
+    <p class="desc">서버에 있는 그림 파일 주소를 그대로 내려받기 링크로 엽니다. (blob 주소를 쓰지 않음)</p>
+    <button type="button" id="t1">1번 다운로드</button>
+    <div class="log" id="log1" aria-live="polite">대기 중</div>
+  </section>
+
+  <section class="card" aria-labelledby="t2-title">
+    <h2 id="t2-title">2. 기본 Blob URL로 다운로드</h2>
+    <p class="desc">그림을 미리 받아 두었다가, 버튼을 누르는 즉시 blob 주소로 내려받습니다. 임시 주소는 <b>60초 뒤</b> 지웁니다.</p>
+    <button type="button" id="t2" disabled>준비 중…</button>
+    <div class="log" id="log2" aria-live="polite">그림 준비 중</div>
+  </section>
+
+  <section class="card" aria-labelledby="t3-title">
+    <h2 id="t3-title">3. DM STUDIO와 같은 방식</h2>
+    <p class="desc">버튼을 누른 뒤 그림을 새로 만들고(몇 초 걸림), 휴대폰이면 공유창 → 안 되면 '저장' 버튼 창 → 내려받기(blob, <b>5초 뒤 삭제</b>) 순서로 동작합니다. 운영 사이트 코드와 같은 순서입니다.</p>
+    <button type="button" id="t3">3번 다운로드</button>
+    <div class="sheet" id="sheet3" hidden></div>
+    <div class="log" id="log3" aria-live="polite">대기 중</div>
+  </section>
+
+  <section class="card" aria-labelledby="js-title">
+    <h2 id="js-title">페이지 오류 기록</h2>
+    <div class="log" id="logjs">오류 없음</div>
+  </section>
+
+  <div class="guide">
+    <b>저장 확인 방법</b><br>
+    · 각 버튼을 누른 뒤 <b>갤러리</b> 또는 <b>내 파일 → 다운로드</b> 폴더에 <code>dm-test-1.png</code>, <code>dm-test-2.png</code>, <code>dm-test-3.png</code>가 생겼는지 봐 주세요.<br>
+    · "다운로드할까요?" 같은 확인 창이 뜨면 <b>5초 이상 기다렸다가</b> 눌러 보는 것도 함께 테스트해 주세요. (3번만 실패하면 '5초 삭제'가 원인일 가능성이 커요)<br>
+    · 오류 문구가 뜨면 화면을 캡처해 주세요.
+  </div>
+
+  <section class="card copy-row" aria-labelledby="copy-title" style="margin-top:14px">
+    <h2 id="copy-title">결과 보내기</h2>
+    <p class="desc">아래 버튼을 누르면 환경 정보와 기록이 복사돼요. 담당자에게 붙여 넣어 보내 주세요. (이름·연락처 등 개인정보는 들어 있지 않아요)</p>
+    <button type="button" id="copy">결과 복사하기</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const IMG = "sample.png";            // 같은 폴더의 테스트 그림 (모든 테스트가 이 그림을 씀)
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const t0 = {};
+
+  /* ---------- 기록 ---------- */
+  const time = () => new Date().toTimeString().slice(0, 8);
+  function log(id, text, cls) {
+    const box = $(id);
+    if (box.dataset.started !== "1") { box.textContent = ""; box.dataset.started = "1"; }
+    const line = document.createElement("div");
+    if (cls) line.className = cls;
+    line.textContent = `[${time()}] ${text}`;
+    box.append(line);
+  }
+  const reset = id => { $(id).textContent = ""; $(id).dataset.started = "1"; };
+  const activation = () => navigator.userActivation
+    ? `버튼누름 유효=${navigator.userActivation.isActive ? "예" : "아니오"}`
+    : "버튼누름 상태 확인 불가(이 브라우저 미지원)";
+  const errText = e => `${e && e.name ? e.name : "Error"}: ${e && e.message ? e.message : e}`;
+
+  window.addEventListener("error", e => log("logjs", `자바스크립트 오류: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})`, "bad"));
+  window.addEventListener("unhandledrejection", e => log("logjs", `처리 안 된 비동기 오류: ${errText(e.reason)}`, "bad"));
+
+  /* ---------- 접속 환경 ---------- */
+  $("ua").textContent = ua;
+  const canShareFiles = (() => {
+    try { return !!navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] }); }
+    catch { return false; }
+  })();
+  $("share-support").textContent = `share=${"share" in navigator ? "있음" : "없음"} / 파일 공유=${canShareFiles ? "가능" : "불가"}`;
+  const flags = [
+    ["삼성 인터넷", /SamsungBrowser/i],
+    ["크롬", /Chrome\//i.test(ua) && !/SamsungBrowser|EdgA|Whale|NAVER|wv\)/i.test(ua) ? /./ : /$^/],
+    ["카카오톡 안", /KAKAOTALK/i],
+    ["네이버 앱 안", /NAVER\(inapp|NAVER/i],
+    ["웨일", /Whale/i],
+    ["안드로이드 WebView(앱 안)", /; wv\)/i],
+    ["인스타그램/페이스북 안", /Instagram|FBAN|FBAV/i],
+    ["밴드/라인 안", /BAND\/|Line\//i],
+    ["안드로이드", /Android/i],
+    ["아이폰/아이패드", /iPhone|iPad|iPod/i]
+  ];
+  $("flags").innerHTML = flags.map(([name, re]) => `<span class="chip${re.test(ua) ? " on" : ""}">${name}${re.test(ua) ? " ✓" : ""}</span>`).join("");
+
+  /* ---------- 공통: a[download] 클릭 ---------- */
+  function clickDownload(href, name, id) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    document.body.append(a);
+    log(id, `다운로드 링크 실행: ${href.slice(0, 40)}${href.length > 40 ? "…" : ""} (${activation()})`);
+    a.click();
+    a.remove();
+    log(id, "a.click() 호출 끝 (오류 없음) → 실제 저장 여부는 갤러리/내 파일에서 확인", "ok");
+  }
+
+  /* ---------- 1. 일반 HTTPS 파일 주소 ---------- */
+  $("t1").addEventListener("click", () => {
+    reset("log1");
+    try {
+      const url = new URL(IMG, location.href).href;
+      log("log1", `파일 주소: ${url}`);
+      clickDownload(url, "dm-test-1.png", "log1");
+    } catch (e) { log("log1", `오류 ${errText(e)}`, "bad"); }
+  });
+
+  /* ---------- 2. 기본 Blob URL (미리 준비 → 클릭 즉시) ---------- */
+  let readyBlob = null;
+  fetch(IMG, { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
+    .then(b => {
+      readyBlob = b;
+      log("log2", `그림 준비 완료: ${b.type || "(형식 없음)"}, ${b.size.toLocaleString()} bytes`, "ok");
+      $("t2").disabled = false; $("t2").textContent = "2번 다운로드";
+    })
+    .catch(e => log("log2", `그림 준비 실패 ${errText(e)}`, "bad"));
+
+  $("t2").addEventListener("click", () => {
+    reset("log2");
+    try {
+      const url = URL.createObjectURL(readyBlob);
+      log("log2", `Blob URL 생성: ${url}`, "ok");
+      clickDownload(url, "dm-test-2.png", "log2");
+      setTimeout(() => { URL.revokeObjectURL(url); log("log2", "60초 지나 임시 주소 삭제(revoke)"); }, 60000);
+    } catch (e) { log("log2", `오류 ${errText(e)}`, "bad"); }
+  });
+
+  /* ---------- 3. DM STUDIO와 같은 방식 ----------
+     운영 코드(assets/js/download.js createAndSave·saveFile, pages/editor.js openSaveSheet)의 순서를 그대로 따릅니다.
+     ① 클릭 후 그림을 새로 만듦(이미지 로딩 → canvas 그리기 → toBlob, 비동기)
+     ② 휴대폰 + 파일 공유 가능 → navigator.share
+     ③ 공유 실패(취소 제외) 또는 공유 불가 휴대폰 → '저장' 버튼 창 → 다시 공유 또는 saveFile
+     ④ PC → saveFile 바로 실행
+     saveFile: blob 주소 + a[download] 클릭, 5초 뒤 revoke (운영과 동일) */
+  const isPhone = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+
+  function saveFile(name, blob) {
+    const url = URL.createObjectURL(blob);
+    log("log3", `Blob URL 생성: ${url}`, "ok");
+    clickDownload(url, name, "log3");
+    setTimeout(() => { URL.revokeObjectURL(url); log("log3", "5초 지나 임시 주소 삭제(revoke) ← 운영과 동일", "warn"); }, 5000);
+  }
+
+  function makeImage() {   // 운영의 renderToBlob처럼: 이미지 로딩 → 캔버스 → toBlob
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.toBlob(b => (b ? resolve(b) : reject(new Error("toBlob 결과 없음"))), "image/png");
+      };
+      img.onerror = () => reject(new Error("이미지 로딩 실패"));
+      img.src = `${IMG}?t=${Date.now()}`;
+    });
+  }
+
+  function showSheet(file) {
+    const box = $("sheet3");
+    const url = URL.createObjectURL(file);
+    box.hidden = false;
+    box.innerHTML = `<img src="${url}" alt="테스트 그림"><button type="button" class="sub" id="t3save">저장 (운영의 '사진 저장하기' 창 버튼)</button>`;
+    log("log3", "'저장' 버튼 창 표시 → 버튼을 눌러 주세요 (사진을 길게 눌러 저장해 보는 것도 확인)");
+    $("t3save").addEventListener("click", async () => {
+      log("log3", `저장 버튼 클릭 (${activation()})`);
+      try {
+        if (canShareFiles && navigator.canShare({ files: [file] })) {
+          log("log3", "공유창 다시 시도");
+          await navigator.share({ files: [file] });
+          log("log3", "공유창 완료(사용자가 앱을 고름)", "ok");
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") { log("log3", "공유창 취소함", "warn"); return; }
+        log("log3", `공유창 실패 ${errText(e)} → 내려받기로`, "bad");
+      }
+      saveFile(file.name, file);
+    });
+  }
+
+  $("t3").addEventListener("click", async () => {
+    reset("log3");
+    $("sheet3").hidden = true;
+    const btn = $("t3");
+    btn.disabled = true; btn.textContent = "만드는 중…";
+    const start = performance.now();
+    log("log3", `버튼 클릭 (${activation()})`);
+    try {
+      const blob = await makeImage();
+      const file = new File([blob], "dm-test-3.png", { type: "image/png" });
+      log("log3", `그림 생성 완료: ${file.type}, ${file.size.toLocaleString()} bytes, ${Math.round(performance.now() - start)}ms 걸림 (${activation()})`, "ok");
+
+      if (isPhone && canShareFiles && navigator.canShare({ files: [file] })) {
+        try {
+          log("log3", "공유창 시도 (운영: 휴대폰은 먼저 공유창)");
+          await navigator.share({ files: [file], title: "다운로드 테스트" });
+          log("log3", "공유창 완료(사용자가 앱을 고름)", "ok");
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") { log("log3", "공유창 취소함", "warn"); return; }
+          log("log3", `공유창 실패 ${errText(e)} ← 버튼누름 만료면 NotAllowedError`, "bad");
+        }
+      }
+      if (isPhone) return showSheet(file);   // 운영: 휴대폰은 '저장' 창
+      saveFile(file.name, file);             // 운영: PC는 바로 내려받기
+    } catch (e) {
+      log("log3", `오류 ${errText(e)}`, "bad");
+    } finally {
+      btn.disabled = false; btn.textContent = "3번 다운로드";
+    }
+  });
+
+  /* ---------- 결과 복사 ---------- */
+  $("copy").addEventListener("click", async () => {
+    const text = [
+      "[DM STUDIO 다운로드 테스트]",
+      `시간: ${new Date().toLocaleString("ko-KR")}`,
+      `UA: ${ua}`,
+      `공유: ${$("share-support").textContent}`,
+      "", "[1번]", $("log1").innerText,
+      "", "[2번]", $("log2").innerText,
+      "", "[3번]", $("log3").innerText,
+      "", "[오류]", $("logjs").innerText
+    ].join("\n");
+    try { await navigator.clipboard.writeText(text); $("copy").textContent = "복사됐어요 ✓"; }
+    catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.append(ta); ta.select();
+      try { document.execCommand("copy"); $("copy").textContent = "복사됐어요 ✓"; }
+      catch { alert(text); }
+      ta.remove();
+    }
+    setTimeout(() => { $("copy").textContent = "결과 복사하기"; }, 2500);
+  });
+})();
+</script>
+</body>
+</html>
