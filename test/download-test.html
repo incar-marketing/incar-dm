@@ -39,13 +39,12 @@
   /* 앱 안 브라우저 안내 창 (가운데 팝업, 운영 반영 전 시안 테스트) */
   #inapp { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 23, 42, .55); }
   #inapp[hidden] { display: none; }
-  #inapp .box { width: 100%; max-width: 340px; background: #fff; border-radius: 18px; padding: 26px 20px 16px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  #inapp .box { width: 100%; max-width: 340px; background: #fff; border-radius: 18px; padding: 26px 20px 20px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   #inapp .icon { font-size: 34px; line-height: 1; margin-bottom: 10px; }
   #inapp h2 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
   #inapp p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
   #inapp p b { color: var(--navy); }
   #inapp #inapp-chrome { min-height: 50px; }
-  #inapp .later { width: auto; min-height: 0; margin-top: 10px; padding: 6px 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; text-decoration: underline; }
   #inapp .msg { margin: 10px 0 0; font-size: 13px; color: var(--warn); }
 </style>
 </head>
@@ -57,7 +56,6 @@
     <p id="inapp-text">지금 화면에서는 사진이 저장되지 않을 수 있어요.<br>아래 버튼을 누르면 <b>크롬</b>으로 바로 이동해요.</p>
     <button type="button" id="inapp-chrome">크롬으로 열기</button>
     <p class="msg" id="inapp-msg" hidden></p>
-    <button type="button" class="later" id="inapp-close">그냥 이 화면에서 볼게요</button>
   </div>
 </div>
 <main>
@@ -321,7 +319,6 @@
     // 아이폰 앱 안에서는 크롬을 강제로 열 방법이 없어 '주소 복사' 버튼으로 바꿔 사파리 안내
     if (!isAndroid) { $("inapp-head").textContent = "사파리에서 열어 주세요"; $("inapp-text").innerHTML = "지금 화면에서는 사진이 저장되지 않을 수 있어요.<br>주소를 복사해 <b>사파리</b>에 붙여 넣어 주세요."; $("inapp-chrome").textContent = "주소 복사하기"; }
   }
-  $("inapp-close").addEventListener("click", () => { bar.hidden = true; log("log4", "안내 창 닫음 (그냥 이 화면에서 보기)"); });
   $("inapp-chrome").addEventListener("click", async () => {
     if (!isAndroid) {
       const ok = await copyUrl();
