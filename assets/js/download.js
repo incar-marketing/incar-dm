@@ -5,8 +5,8 @@
  *  - 여러 명: 휴대폰은 공유창, PC는 zip 파일 하나로
  * 외부 라이브러리 없이 브라우저 기본 기능만 씁니다.
  */
-import { assetUrl, PPT_TOKENS } from "./templates.js?v=20261222b";
-import { renderToBlob } from "./renderer.js?v=20261222b";
+import { assetUrl, PPT_TOKENS } from "./templates.js?v=20261223a";
+import { renderToBlob } from "./renderer.js?v=20261223a";
 
 /* ---------- zip 읽기·쓰기 (PPT 파일도 zip 구조입니다) ---------- */
 const CRC_TABLE = (() => {
@@ -191,11 +191,12 @@ export async function saveFile(name, blob) {
 }
 
 /** 휴대폰(앱 밖 브라우저)에서는 공유창으로 카카오톡에 바로 보낼 수 있어요 */
+export const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
 export const canShareFiles = (() => {
   try {
     // 휴대폰에서만 공유창을 씁니다. PC(윈도우 공유창 등)에서는 그냥 다운로드합니다.
-    const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
     return isPhone && window.top === window && !!navigator.canShare &&
       navigator.canShare({ files: [new File([""], "a.jpg", { type: "image/jpeg" })] });
   } catch {
@@ -238,8 +239,11 @@ export async function createAndSave(kind, template, people, choice, onProgress) 
       return { status: "shared", count: files.length };
     } catch (error) {
       if (error?.name === "AbortError") return { status: "cancelled", count: 0 };
+      // 사진 만드는 데 시간이 걸려 '버튼 누름'이 만료된 경우(삼성 인터넷 등) → 저장 버튼을 한 번 더 누르게
     }
   }
+  // 휴대폰: 바로 내려받기가 막히는 브라우저가 있어, 사진을 보여 주고 '저장' 버튼(새로 누름)이나 길게 눌러 저장하게
+  if (kind === "jpg" && isPhone && window.top === window) return { status: "ready", files, count: files.length, filled };
   if (files.length === 1) {
     return { status: await saveFile(files[0].name, files[0]), count: 1, filled };
   }

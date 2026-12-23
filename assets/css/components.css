@@ -80,6 +80,9 @@
 .modal__title { font-size: var(--text-2xl); font-weight: 800; }
 .modal__title--sm { font-size: 24px; }
 .modal__sub { margin-top: 4px; color: var(--color-text-muted); }
+.save-sheet { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4); }
+.save-sheet__item { display: flex; flex-direction: column; gap: var(--space-2); }
+.save-sheet__item img { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; margin: 0 auto; border: 1px solid var(--color-line-soft); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 
 /* 디자인 바꾸기 선택지 */

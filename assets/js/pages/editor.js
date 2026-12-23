@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261222b";
-import { FIELDS, withDefaults } from "../templates.js?v=20261222b";
-import { renderDM } from "../renderer.js?v=20261222b";
-import { createAndSave } from "../download.js?v=20261222b";
-import { escapeHtml, toast, openProfileModal, cardHtml, setBusy, track } from "../ui.js?v=20261222b";
+import { store } from "../store.js?v=20261223a";
+import { FIELDS, withDefaults } from "../templates.js?v=20261223a";
+import { renderDM } from "../renderer.js?v=20261223a";
+import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261223a";
+import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261223a";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -179,6 +179,7 @@ export function renderEditor(root, template, catalog, nav) {
       });
       if (result.status === "cancelled") return toast("저장을 취소했어요");
       if (result.status === "failed") return toast("저장하지 못했어요. 잠시 후 다시 눌러 주세요");
+      if (result.status === "ready") openSaveSheet(result.files);
       store.addRecent(template.id);
       track("dm_download", {
         template: template.id,
@@ -199,6 +200,33 @@ export function renderEditor(root, template, catalog, nav) {
       setBusy(buttons, false);
       buttons.forEach((b, i) => { b.querySelector("strong").innerHTML = labels[i]; });
     }
+  }
+
+  /** 휴대폰 저장 창: 사진마다 '저장' 버튼(공유창 또는 내려받기) + 길게 눌러 저장 */
+  function openSaveSheet(files) {
+    const urls = files.map(file => URL.createObjectURL(file));
+    openModal({
+      labelledBy: "save-sheet-title",
+      html: `
+        <div class="modal__top"><h2 class="modal__title modal__title--sm" id="save-sheet-title">사진 저장하기</h2>
+          <button type="button" class="icon-btn" data-close aria-label="닫기">✕</button></div>
+        <p class="modal__sub">아래 <b>저장</b> 버튼을 누르거나, 사진을 길게 눌러 '이미지 저장'을 선택하세요.</p>
+        <ul class="save-sheet">${files.map((file, i) => `
+          <li class="save-sheet__item"><img src="${urls[i]}" alt="${escapeHtml(file.name)}">
+            <button type="button" class="btn btn--primary" data-save="${i}">저장${files.length > 1 ? ` (${i + 1}/${files.length})` : ""}</button></li>`).join("")}</ul>`,
+      onOpen: (box, close) => {
+        box.addEventListener("click", async event => {
+          if (event.target.closest("[data-close]")) { close(); urls.forEach(u => URL.revokeObjectURL(u)); return; }
+          const btn = event.target.closest("[data-save]");
+          if (!btn) return;
+          const file = files[Number(btn.dataset.save)];
+          try {
+            if (canShareFiles && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+          } catch (error) { if (error?.name === "AbortError") return; }
+          await saveFile(file.name, file);
+        });
+      }
+    });
   }
 
   /* ----- 이벤트: 화면 바깥 상자 하나에서 처리 ----- */
