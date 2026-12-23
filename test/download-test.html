@@ -36,21 +36,29 @@
   .sheet { margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
   .sheet img { display: block; max-width: 100%; max-height: 45vh; margin: 0 auto 8px; border: 1px solid var(--line); }
   .copy-row button { background: #2b3b6b; }
-  /* 앱 안 브라우저 안내 띠 (운영 반영 전 시안 테스트) */
-  #inapp { position: sticky; top: 0; z-index: 50; background: #fff7e0; border-bottom: 1px solid #f0d58a; padding: 12px 16px; }
-  #inapp p { margin: 0 32px 8px 0; font-size: 14px; line-height: 1.45; color: #3a2f12; }
+  /* 앱 안 브라우저 안내 창 (가운데 팝업, 운영 반영 전 시안 테스트) */
+  #inapp { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 23, 42, .55); }
+  #inapp[hidden] { display: none; }
+  #inapp .box { width: 100%; max-width: 340px; background: #fff; border-radius: 18px; padding: 26px 20px 16px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  #inapp .icon { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+  #inapp h2 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+  #inapp p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
   #inapp p b { color: var(--navy); }
-  #inapp #inapp-chrome { min-height: 46px; }
-  #inapp .x { position: absolute; right: 8px; top: 6px; width: auto; min-height: 0; padding: 4px 8px; background: none; color: #8a7a4a; font-size: 18px; }
-  #inapp .msg { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
+  #inapp #inapp-chrome { min-height: 50px; }
+  #inapp .later { width: auto; min-height: 0; margin-top: 10px; padding: 6px 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; text-decoration: underline; }
+  #inapp .msg { margin: 10px 0 0; font-size: 13px; color: var(--warn); }
 </style>
 </head>
 <body>
-<div id="inapp" hidden role="region" aria-label="브라우저 안내">
-  <button type="button" class="x" id="inapp-close" aria-label="닫기">✕</button>
-  <p id="inapp-text">사진을 저장하려면 <b>크롬</b>에서 열어 주세요.</p>
-  <button type="button" id="inapp-chrome">크롬으로 열기</button>
-  <p class="msg" id="inapp-msg" hidden></p>
+<div id="inapp" hidden role="dialog" aria-modal="true" aria-labelledby="inapp-head">
+  <div class="box">
+    <div class="icon" aria-hidden="true">📥</div>
+    <h2 id="inapp-head">크롬에서 열어 주세요</h2>
+    <p id="inapp-text">지금 화면에서는 사진이 저장되지 않을 수 있어요.<br>아래 버튼을 누르면 <b>크롬</b>으로 바로 이동해요.</p>
+    <button type="button" id="inapp-chrome">크롬으로 열기</button>
+    <p class="msg" id="inapp-msg" hidden></p>
+    <button type="button" class="later" id="inapp-close">그냥 이 화면에서 볼게요</button>
+  </div>
 </div>
 <main>
   <h1>다운로드 테스트</h1>
@@ -89,7 +97,7 @@
 
   <section class="card" aria-labelledby="inapp-title">
     <h2 id="inapp-title">4. 다른 브라우저로 열기 안내</h2>
-    <p class="desc">앱 안 브라우저(다음·네이버·밴드 등)로 열면 화면 맨 위에 노란 안내가 떠요. <b>크롬으로 열기</b>를 눌러 크롬이 바로 열리는지 확인해 주세요.</p>
+    <p class="desc">앱 안 브라우저(다음·네이버·밴드 등)로 열면 화면 가운데에 안내 창이 떠요. <b>크롬으로 열기</b>를 눌러 크롬이 바로 열리는지 확인해 주세요.</p>
     <div class="log" id="log4" aria-live="polite">대기 중</div>
   </section>
 
@@ -295,7 +303,7 @@
   const isIOS = /iPhone|iPad|iPod/i.test(ua);
   const forced = new URLSearchParams(location.search).has("inapp");
   const inApp = IN_APP.test(ua) || forced;
-  log("log4", inApp ? `앱 안 브라우저로 판단 → 안내 띠 표시${forced ? " (미리보기)" : ""}` : "일반 브라우저로 판단 → 안내 띠 숨김", inApp ? "warn" : "ok");
+  log("log4", inApp ? `앱 안 브라우저로 판단 → 안내 창 표시${forced ? " (미리보기)" : ""}` : "일반 브라우저로 판단 → 안내 창 숨김", inApp ? "warn" : "ok");
   const bar = $("inapp"), msg = $("inapp-msg");
   const say = text => { msg.textContent = text; msg.hidden = false; };
   const pageUrl = location.href.split("?")[0];
@@ -311,9 +319,9 @@
   if (inApp) {
     bar.hidden = false;
     // 아이폰 앱 안에서는 크롬을 강제로 열 방법이 없어 '주소 복사' 버튼으로 바꿔 사파리 안내
-    if (!isAndroid) { $("inapp-text").innerHTML = "사진을 저장하려면 <b>사파리</b>에서 열어 주세요."; $("inapp-chrome").textContent = "주소 복사하기"; }
+    if (!isAndroid) { $("inapp-head").textContent = "사파리에서 열어 주세요"; $("inapp-text").innerHTML = "지금 화면에서는 사진이 저장되지 않을 수 있어요.<br>주소를 복사해 <b>사파리</b>에 붙여 넣어 주세요."; $("inapp-chrome").textContent = "주소 복사하기"; }
   }
-  $("inapp-close").addEventListener("click", () => { bar.hidden = true; log("log4", "안내 띠 닫음"); });
+  $("inapp-close").addEventListener("click", () => { bar.hidden = true; log("log4", "안내 창 닫음 (그냥 이 화면에서 보기)"); });
   $("inapp-chrome").addEventListener("click", async () => {
     if (!isAndroid) {
       const ok = await copyUrl();
@@ -347,7 +355,7 @@
       "", "[1번]", $("log1").innerText,
       "", "[2번]", $("log2").innerText,
       "", "[3번]", $("log3").innerText,
-      "", "[4번 안내 띠]", $("log4").innerText,
+      "", "[4번 안내 창]", $("log4").innerText,
       "", "[오류]", $("logjs").innerText
     ].join("\n");
     try { await navigator.clipboard.writeText(text); $("copy").textContent = "복사됐어요 ✓"; }
