@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261223a";
-import { FIELDS, withDefaults } from "../templates.js?v=20261223a";
-import { renderDM } from "../renderer.js?v=20261223a";
-import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261223a";
-import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261223a";
+import { store } from "../store.js?v=gif2";
+import { FIELDS, withDefaults, assetUrl } from "../templates.js?v=gif2";
+import { renderDM, loadImage } from "../renderer.js?v=gif2";
+import { createAndSave, saveFile, canShareFiles } from "../download.js?v=gif2";
+import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=gif2";
 
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
@@ -71,8 +71,9 @@ export function renderEditor(root, template, catalog, nav) {
     const width = canvas.parentElement.clientWidth || 320;
     const scale = Math.min(2, (width * (window.devicePixelRatio || 1)) / template.size.width);
     const offscreen = document.createElement("canvas");
+    const options = { ...choice, scale, preview: true, placeholders: PLACEHOLDERS };
     try {
-      await renderDM(offscreen, template, valuesFor(current), { ...choice, scale, preview: true, placeholders: PLACEHOLDERS });
+      await renderDM(offscreen, template, valuesFor(current), options);
     } catch (error) {
       console.error(error);
       return toast("미리보기를 그리지 못했어요. 인터넷 연결을 확인해 주세요");
@@ -82,6 +83,34 @@ export function renderEditor(root, template, catalog, nav) {
     canvas.height = offscreen.height;
     canvas.getContext("2d").drawImage(offscreen, 0, 0);
     markSelectedRow();
+    playAnimation(ticket, current, options);
+  }
+
+  /* ----- 움짤 DM: 미리보기에서도 움직이게 (테스트) ----- */
+  async function playAnimation(ticket, current, options) {
+    const background = template.backgrounds.find(bg => bg.id === choice.background) || template.backgrounds[0];
+    const anim = background.animation;
+    if (!anim) return;
+    let shots;
+    try {
+      const frames = await Promise.all(anim.frames.map(file => loadImage(assetUrl(template, file))));
+      shots = [];
+      for (const frame of frames) {
+        if (ticket !== drawTicket) return;
+        shots.push(await renderDM(document.createElement("canvas"), template, valuesFor(current), { ...options, frame }));
+      }
+    } catch (error) {
+      return console.error(error);   // 움직임만 빠지고 멈춘 미리보기는 그대로
+    }
+    let i = 0;
+    const step = () => {
+      if (ticket !== drawTicket || !canvas.isConnected) return;   // 입력이 바뀌거나 화면을 나가면 멈춤
+      canvas.getContext("2d").drawImage(shots[i], 0, 0);
+      const delay = (anim.delays && anim.delays[i]) || 100;
+      i = (i + 1) % shots.length;
+      setTimeout(step, delay);
+    };
+    step();
   }
 
   /* ----- 고객 이름 칸 ----- */
