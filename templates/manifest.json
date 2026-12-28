@@ -15,15 +15,6 @@
   ],
   "templates": [
     {
-      "folder": "2026-12-xmas-tree"
-    },
-    {
-      "folder": "2026-12-xmas-playlist"
-    },
-    {
-      "folder": "2026-12-xmas-letter"
-    },
-    {
       "folder": "2026-12-dongji"
     },
     {
@@ -37,6 +28,15 @@
     },
     {
       "folder": "2026-12-blood-sugar"
+    },
+    {
+      "folder": "2026-12-xmas-playlist"
+    },
+    {
+      "folder": "2026-12-xmas-letter"
+    },
+    {
+      "folder": "2026-12-xmas-tree"
     }
   ]
 }
