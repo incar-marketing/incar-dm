@@ -1,0 +1,8 @@
+{
+  "themes": [
+    { "id": "season", "name": "계절" }
+  ],
+  "templates": [
+    { "folder": "2027-01-sunrise-gif" }
+  ]
+}

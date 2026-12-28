@@ -1,0 +1,31 @@
+{
+  "title": "새해 첫 해돋이 (움짤 테스트)",
+  "uploadedAt": "2026-12-28",
+  "themes": ["season"],
+  "keywords": [],
+  "status": "published",
+  "size": { "width": 1000, "height": 2101 },
+  "thumbnail": "thumb.jpg",
+  "fileName": "2701-sunrise-gif",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "f09.png",
+      "animation": {
+        "frames": ["f00.png", "f01.png", "f02.png", "f03.png", "f04.png", "f05.png", "f06.png", "f07.png", "f08.png", "f09.png"],
+        "delays": [110, 110, 110, 110, 110, 110, 110, 110, 110, 2200]
+      }
+    }
+  ],
+  "fields": ["customerName", "agentName", "agentPhone", "agentTitle"],
+  "texts": [
+    { "text": "{customerName} 고객님,", "x": 500, "y": 600, "font": "buri", "size": 42.4, "weight": 700, "color": "#2F2A28", "align": "center", "maxWidth": 860 },
+    {
+      "text": "{agentName}", "x": 500, "y": 1649, "font": "dotum", "size": 70.6, "weight": 500, "color": "#111B5E", "align": "center",
+      "title": { "text": "{agentTitle}", "font": "dotum", "size": 40, "weight": 600, "color": "#111B5E", "gap": 18 },
+      "maxGroupWidth": 860
+    },
+    { "text": "{agentPhone}", "x": 500, "y": 1764, "font": "suit", "size": 52.9, "weight": 400, "color": "#111B5E", "align": "center" }
+  ]
+}
