@@ -15,6 +15,9 @@
   ],
   "templates": [
     {
+      "folder": "2027-01-hope-sunrise"
+    },
+    {
       "folder": "2027-01-red-sheep"
     },
     {
@@ -43,9 +46,6 @@
     },
     {
       "folder": "2026-12-xmas-tree"
-    },
-    {
-      "folder": "2027-01-hope-sunrise"
     }
   ]
 }
