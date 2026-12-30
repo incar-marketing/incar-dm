@@ -39,8 +39,8 @@
     },
     {
       "text": "{agentName}",
-      "x": 66.4,
-      "y": 1600,
+      "x": 52,
+      "y": 1613.3,
       "font": "buri",
       "size": 50,
       "weight": 600,
@@ -63,7 +63,7 @@
       "font": "suit",
       "size": 38,
       "weight": 500,
-      "color": "#152d85",
+      "color": "#829ae3",
       "align": "left"
     }
   ]
