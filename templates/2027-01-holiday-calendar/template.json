@@ -8,7 +8,7 @@
   "status": "published",
   "size": {
     "width": 800,
-    "height": 1665
+    "height": 1616
   },
   "thumbnail": "thumb.jpg",
   "fileName": "2701-holiday-calendar",
@@ -28,8 +28,8 @@
   "texts": [
     {
       "text": "{customerName} 고객님을 위한",
-      "x": 400,
-      "y": 329,
+      "x": 404,
+      "y": 290.5,
       "font": "buri",
       "size": 63.5,
       "weight": 600,
@@ -40,7 +40,7 @@
     {
       "text": "{agentName}",
       "x": 47.2,
-      "y": 1566.4,
+      "y": 1521.4,
       "font": "buri",
       "size": 50,
       "weight": 600,
@@ -59,9 +59,9 @@
     {
       "text": "{agentPhone}",
       "x": 261.6,
-      "y": 1557.2,
+      "y": 1512.2,
       "font": "suit",
-      "size": 38,
+      "size": 37.5,
       "weight": 700,
       "color": "#f00001",
       "align": "left"
