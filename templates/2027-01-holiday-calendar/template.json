@@ -1,0 +1,70 @@
+{
+  "title": "쉼표 달력",
+  "uploadedAt": "2026-12-30",
+  "themes": [
+    "season"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1665
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "2701-holiday-calendar",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "customerName",
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{customerName} 고객님을 위한",
+      "x": 400,
+      "y": 329,
+      "font": "buri",
+      "size": 63.5,
+      "weight": 600,
+      "color": "#030298",
+      "align": "center",
+      "maxWidth": 700
+    },
+    {
+      "text": "{agentName}",
+      "x": 47.2,
+      "y": 1566.4,
+      "font": "buri",
+      "size": 50,
+      "weight": 600,
+      "color": "#152d85",
+      "align": "left",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "buri",
+        "size": 36,
+        "weight": 600,
+        "color": "#152d85",
+        "gap": 9
+      },
+      "maxGroupWidth": 200
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 261.6,
+      "y": 1557.2,
+      "font": "suit",
+      "size": 38,
+      "weight": 700,
+      "color": "#f00001",
+      "align": "left"
+    }
+  ]
+}
