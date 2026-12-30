@@ -40,29 +40,29 @@
     {
       "text": "{agentName}",
       "x": 66.4,
-      "y": 1600,
+      "y": 1616,
       "font": "buri",
-      "size": 50,
-      "weight": 600,
+      "size": 51,
+      "weight": 700,
       "color": "#152d85",
       "align": "left",
       "title": {
         "text": "{agentTitle}",
         "font": "buri",
-        "size": 36,
+        "size": 37,
         "weight": 600,
         "color": "#152d85",
-        "gap": 9
+        "gap": 10
       },
-      "maxGroupWidth": 205
+      "maxGroupWidth": 195
     },
     {
       "text": "{agentPhone}",
       "x": 277.6,
-      "y": 1601,
+      "y": 1606,
       "font": "suit",
       "size": 38,
-      "weight": 500,
+      "weight": 600,
       "color": "#152d85",
       "align": "left"
     }
