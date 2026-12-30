@@ -1,0 +1,70 @@
+{
+  "title": "붉은 양의 해",
+  "uploadedAt": "2026-12-30",
+  "themes": [
+    "season"
+  ],
+  "keywords": [],
+  "status": "published",
+  "size": {
+    "width": 800,
+    "height": 1665
+  },
+  "thumbnail": "thumb.jpg",
+  "fileName": "2701-red-sheep",
+  "backgrounds": [
+    {
+      "id": "basic",
+      "label": "기본",
+      "file": "bg.jpg"
+    }
+  ],
+  "fields": [
+    "customerName",
+    "agentName",
+    "agentPhone",
+    "agentTitle"
+  ],
+  "texts": [
+    {
+      "text": "{customerName} 고객님,",
+      "x": 400,
+      "y": 263,
+      "font": "buri",
+      "size": 62,
+      "weight": 500,
+      "color": "#ffffff",
+      "align": "center",
+      "maxWidth": 680
+    },
+    {
+      "text": "{agentName}",
+      "x": 66.4,
+      "y": 1600,
+      "font": "buri",
+      "size": 50,
+      "weight": 600,
+      "color": "#152d85",
+      "align": "left",
+      "title": {
+        "text": "{agentTitle}",
+        "font": "buri",
+        "size": 36,
+        "weight": 600,
+        "color": "#152d85",
+        "gap": 9
+      },
+      "maxGroupWidth": 205
+    },
+    {
+      "text": "{agentPhone}",
+      "x": 277.6,
+      "y": 1601,
+      "font": "suit",
+      "size": 38,
+      "weight": 500,
+      "color": "#152d85",
+      "align": "left"
+    }
+  ]
+}
