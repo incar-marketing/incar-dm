@@ -10,7 +10,7 @@
     "width": 800,
     "height": 1665
   },
-  "thumbnail": "thumb-v2.jpg",
+  "thumbnail": "thumb.jpg",
   "fileName": "2701-red-sheep",
   "backgrounds": [
     {
@@ -32,7 +32,7 @@
       "y": 263,
       "font": "buri",
       "size": 62,
-      "weight": 500,
+      "weight": 600,
       "color": "#ffffff",
       "align": "center",
       "maxWidth": 680
@@ -40,29 +40,29 @@
     {
       "text": "{agentName}",
       "x": 66.4,
-      "y": 1616,
+      "y": 1600,
       "font": "buri",
-      "size": 51,
-      "weight": 700,
+      "size": 50,
+      "weight": 600,
       "color": "#152d85",
       "align": "left",
       "title": {
         "text": "{agentTitle}",
         "font": "buri",
-        "size": 37,
+        "size": 36,
         "weight": 600,
         "color": "#152d85",
-        "gap": 10
+        "gap": 9
       },
-      "maxGroupWidth": 195
+      "maxGroupWidth": 205
     },
     {
       "text": "{agentPhone}",
       "x": 277.6,
-      "y": 1606,
+      "y": 1601,
       "font": "suit",
       "size": 38,
-      "weight": 600,
+      "weight": 500,
       "color": "#152d85",
       "align": "left"
     }
