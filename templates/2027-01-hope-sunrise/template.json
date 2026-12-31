@@ -27,10 +27,10 @@
   "texts": [
     {
       "text": "{agentName}",
-      "x": 740.8,
-      "y": 918.4,
+      "x": 725.8,
+      "y": 920.4,
       "font": "buri",
-      "size": 48,
+      "size": 50,
       "weight": 600,
       "color": "#142d85",
       "align": "right",
@@ -46,8 +46,8 @@
     },
     {
       "text": "{agentPhone}",
-      "x": 744.5,
-      "y": 970.8,
+      "x": 724.5,
+      "y": 974.8,
       "font": "suit",
       "size": 36.5,
       "weight": 500,
