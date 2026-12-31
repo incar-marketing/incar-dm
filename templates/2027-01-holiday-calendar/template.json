@@ -29,7 +29,7 @@
     {
       "text": "{customerName} 고객님을 위한",
       "x": 404,
-      "y": 290.5,
+      "y": 291.5,
       "font": "buri",
       "size": 63.5,
       "weight": 600,
@@ -39,8 +39,8 @@
     },
     {
       "text": "{agentName}",
-      "x": 47.2,
-      "y": 1521.4,
+      "x": 50.2,
+      "y": 1516.4,
       "font": "buri",
       "size": 50,
       "weight": 600,
@@ -59,7 +59,7 @@
     {
       "text": "{agentPhone}",
       "x": 261.6,
-      "y": 1512.2,
+      "y": 1506.2,
       "font": "suit",
       "size": 37.5,
       "weight": 700,
