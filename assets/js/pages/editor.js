@@ -1,13 +1,14 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261223a";
-import { FIELDS, withDefaults } from "../templates.js?v=20261223a";
-import { renderDM } from "../renderer.js?v=20261223a";
-import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261223a";
-import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261223a";
+import { store } from "../store.js?v=20261231a";
+import { FIELDS, withDefaults } from "../templates.js?v=20261231a";
+import { renderDM } from "../renderer.js?v=20261231a";
+import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261231a";
+import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261231a";
 
-const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.placeholder]));
+// 연락처는 선택 입력이라 비어 있으면 미리보기에서도 빼고 그림 (다운로드와 같게)
+const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).filter(([key]) => key !== "agentPhone").map(([key, field]) => [key, field.placeholder]));
 const cleanName = value => value.replace(/\s*고객님?\s*$/, "").trim();
 
 /** 고객 한 명 몫의 값 (내 정보는 기기에 저장된 값) */
@@ -88,7 +89,7 @@ export function renderEditor(root, template, catalog, nav) {
   function customersHtml() {
     const profile = withDefaults(store.profile || {});
     return `
-      <div class="sender"><div class="sender__info"><span class="sender__label">보내는 사람</span><b class="sender__identity">${escapeHtml(profile.agentName || "")} ${escapeHtml(profile.agentTitle)} · ${escapeHtml(profile.agentPhone || "")}</b></div>
+      <div class="sender"><div class="sender__info"><span class="sender__label">보내는 사람</span><b class="sender__identity">${escapeHtml(profile.agentName || "")} ${escapeHtml(profile.agentTitle)}${profile.agentPhone ? ` · ${escapeHtml(profile.agentPhone)}` : ""}</b></div>
         <button type="button" class="btn btn--text btn--sm" data-action="profile">+ 정보수정</button></div>
       ${usesCustomer ? `
       <div class="customers">

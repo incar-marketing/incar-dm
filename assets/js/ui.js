@@ -1,8 +1,8 @@
 /**
  * ui.js — 여러 화면이 함께 쓰는 부품: 글자 이스케이프, 알림, 창(모달), DM 카드, 버튼 '만드는 중' 상태
  */
-import { assetUrl, isNew, monthLabel, formatPhone, FIELDS } from "./templates.js?v=20261223a";
-import { store } from "./store.js?v=20261223a";
+import { assetUrl, isNew, monthLabel, formatPhone, FIELDS } from "./templates.js?v=20261231a";
+import { store } from "./store.js?v=20261231a";
 
 export const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -124,7 +124,7 @@ export function openProfileModal({ first, onSaved }) {
             <span class="field__error" hidden>내 이름을 적어 주세요.</span>
           </div>
           <div class="field">
-            <label for="profile-phone">내 연락처</label>
+            <label for="profile-phone">내 연락처 <span class="field__optional">(선택)</span></label>
             <input class="input" id="profile-phone" name="agentPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010.0000.0000" value="${escapeHtml(profile.agentPhone || "")}">
             <span class="field__error" hidden>휴대폰 번호를 확인해 주세요.</span>
           </div>
@@ -154,9 +154,10 @@ export function openProfileModal({ first, onSaved }) {
         const agentName = name.value.trim(), agentPhone = phone.value.trim();
         const digits = agentPhone.replace(/\D/g, "").length;
         showError(name, !agentName);
-        showError(phone, digits < 9);
+        const badPhone = digits > 0 && digits < 9;   // 연락처는 선택: 비워도 되고, 적었다면 9자리 이상
+        showError(phone, badPhone);
         if (!agentName) return name.focus();
-        if (digits < 9) return phone.focus();
+        if (badPhone) return phone.focus();
         store.setProfile({ agentName, agentPhone, agentTitle: form.elements.agentTitle.value.trim() });
         close();
         if (!first) toast("내 정보를 바꿨어요");

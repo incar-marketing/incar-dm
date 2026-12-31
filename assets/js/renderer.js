@@ -4,7 +4,7 @@
  *
  * 그리는 순서: 배경 이미지(고정 문구 포함) → 바뀌는 글자(texts) → 회사 로고
  */
-import { assetUrl } from "./templates.js?v=20261223a";
+import { assetUrl } from "./templates.js?v=20261231a";
 
 /** DM 안에 들어가는 회사 로고 모양. car = 로고 그림 안 'CAR' 글자의 위·아래 위치(px) */
 export const LOGO_SHAPES = [
@@ -87,10 +87,10 @@ function splitText(text, values) {
  * 받는 사람(이미지)에서는 비어 있는 표시를 붙은 띄어쓰기와 함께 뺍니다
  * 예) 고객 이름을 비우면 "{customerName} 고객님께" → "고객님께"
  */
-function dropEmpty(parts) {
+function dropEmpty(parts, keep = {}) {
   const out = [];
   parts.forEach((part, i) => {
-    if (!part.token || part.text) return out.push(part);
+    if (!part.token || part.text || part.token in keep) return out.push(part);
     const next = parts[i + 1];
     if (next && !next.token) parts[i + 1] = { ...next, text: next.text.replace(/^\s+/, "") };
     else if (out.length && !out[out.length - 1].token) out[out.length - 1] = { ...out[out.length - 1], text: out[out.length - 1].text.replace(/\s+$/, "") };
@@ -100,7 +100,8 @@ function dropEmpty(parts) {
 
 function drawText(ctx, item, values, { preview, placeholders }) {
   const split = splitText(item.text, values);
-  const parts = (preview ? split : dropEmpty(split)).map(part =>
+  // 미리보기: 자리 표시가 있는 값(고객명 등)만 회색 예시로, 없는 값(연락처 등)은 다운로드처럼 빼고 그림
+  const parts = dropEmpty(split, preview ? placeholders : {}).map(part =>
     part.token && !part.text && preview ? { ...part, text: placeholders[part.token] || part.token, empty: true } : part);
   let size = item.size;
   const spacing = item.letterSpacing || 0;
@@ -147,7 +148,7 @@ export function groupRoom(item, dmWidth, margin = 24) {
  */
 function drawGroup(ctx, item, values, { preview, placeholders }, dmWidth) {
   const title = item.title;
-  const fill = (text, style) => (preview ? splitText(text, values) : dropEmpty(splitText(text, values))).map(part =>
+  const fill = (text, style) => dropEmpty(splitText(text, values), preview ? placeholders : {}).map(part =>
     (part.token && !part.text && preview ? { ...part, text: placeholders[part.token] || part.token, empty: true, style } : { ...part, style }));
   const parts = [...fill(item.text, item), ...fill(title.text, title)];
   const nameCount = fill(item.text, item).length;

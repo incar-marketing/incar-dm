@@ -75,6 +75,7 @@ input, textarea, [contenteditable="true"] { caret-color: auto; }
 .field { display: flex; flex-direction: column; gap: var(--space-2); }
 .field label { font-weight: 700; color: var(--color-primary); }
 .field__hint { font-size: 14px; color: var(--color-text-muted); }
+.field__optional { font-weight: 400; color: var(--color-text-muted); }
 .field__error { color: var(--color-error); font-size: 14px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
