@@ -1,8 +1,8 @@
 /**
  * ui.js — 여러 화면이 함께 쓰는 부품: 글자 이스케이프, 알림, 창(모달), DM 카드, 버튼 '만드는 중' 상태
  */
-import { assetUrl, isNew, monthLabel, formatPhone, FIELDS } from "./templates.js?v=20261231a";
-import { store } from "./store.js?v=20261231a";
+import { assetUrl, isNew, monthLabel, formatPhone, FIELDS } from "./templates.js?v=20261231b";
+import { store } from "./store.js?v=20261231b";
 
 export const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -129,9 +129,9 @@ export function openProfileModal({ first, onSaved }) {
             <span class="field__error" hidden>휴대폰 번호를 확인해 주세요.</span>
           </div>
           <div class="field">
-            <label for="profile-job">직함</label>
-            <input class="input" id="profile-job" name="agentTitle" autocomplete="organization-title" maxlength="${FIELDS.agentTitle.maxLength}" placeholder="${FIELDS.agentTitle.placeholder}" value="${escapeHtml(profile.agentTitle || "")}">
-            <span class="field__hint">직함 미입력 시 ${FIELDS.agentTitle.fallback}로 표시됩니다.</span>
+            <label for="profile-job">이름 옆 문구 <span class="field__optional">(선택)</span></label>
+            <input class="input" id="profile-job" name="agentTitle" autocomplete="organization-title" maxlength="${FIELDS.agentTitle.maxLength}" placeholder="예) FA, 드림, 배상" value="${escapeHtml(profile.agentTitle || "")}">
+            <span class="field__hint">이름 오른쪽에 붙어요. 비워두면 ${FIELDS.agentTitle.fallback}로 표시돼요.</span>
           </div>
         </div>
         <button class="btn btn--primary btn--block btn--lg">${first ? "저장하고 DM 고르기" : "저장하기"}</button>

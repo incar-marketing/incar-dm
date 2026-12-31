@@ -1,11 +1,11 @@
 /**
  * pages/editor.js — 고객 이름 넣기 · 미리보기 · 저장 · 저장 후 추천
  */
-import { store } from "../store.js?v=20261231a";
-import { FIELDS, withDefaults } from "../templates.js?v=20261231a";
-import { renderDM } from "../renderer.js?v=20261231a";
-import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261231a";
-import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261231a";
+import { store } from "../store.js?v=20261231b";
+import { FIELDS, withDefaults } from "../templates.js?v=20261231b";
+import { renderDM } from "../renderer.js?v=20261231b";
+import { createAndSave, saveFile, canShareFiles } from "../download.js?v=20261231b";
+import { escapeHtml, toast, openProfileModal, openModal, cardHtml, setBusy, track } from "../ui.js?v=20261231b";
 
 // 연락처는 선택 입력이라 비어 있으면 미리보기에서도 빼고 그림 (다운로드와 같게)
 const PLACEHOLDERS = Object.fromEntries(Object.entries(FIELDS).filter(([key]) => key !== "agentPhone").map(([key, field]) => [key, field.placeholder]));
